@@ -1,0 +1,836 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TrueCut — The cut you asked for, actually delivered</title>
+<meta name="description" content="TrueCut scans your head in five angles, tries hairstyles on your own face, hands your stylist a millimetre-precise spec sheet, and books a salon with proven results for that exact cut. Built for every hair type, from 1A to 4C.">
+<meta name="theme-color" content="#0E0D0A">
+<meta property="og:title" content="TrueCut — Stop gambling on the chair">
+<meta property="og:description" content="360° scan. Try-on on your own face. A stylist spec sheet they can't misread. Salons ranked for your exact cut.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E0D0A'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23F3EEE3' stroke-width='2.5'/%3E%3Cpath d='M32 9v9M32 46v9M9 32h9M46 32h9' stroke='%23F3EEE3' stroke-width='2.5'/%3E%3Cpath d='M22 42 42 22' stroke='%23FF5A2A' stroke-width='3.5'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<!-- ============ SVG DEFS ============ -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <symbol id="mark" viewBox="0 0 32 32">
+      <circle cx="16" cy="16" r="9.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M16 1.5v6M16 24.5v6M1.5 16h6M24.5 16h6" fill="none" stroke="currentColor" stroke-width="1.6"/>
+      <path d="M10.5 21.5 21.5 10.5" fill="none" stroke="currentColor" stroke-width="2" class="mark-slash"/>
+    </symbol>
+    <symbol id="i-check" viewBox="0 0 16 16"><path d="M2.5 8.5 6.2 12.2 13.5 3.8" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-arrow" viewBox="0 0 16 16"><path d="M3 13 13 3M5.5 3H13v7.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 20 20"><rect x="4" y="9" width="12" height="8" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9" fill="none" stroke="currentColor" stroke-width="1.5"/></symbol>
+    <symbol id="i-star" viewBox="0 0 16 16"><path d="M8 1.8 10 6l4.3.5-3.2 3 .9 4.4L8 11.7 4 13.9l.9-4.4-3.2-3L6 6Z" fill="currentColor"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 16 16"><path d="M8 14s5-4.6 5-8A5 5 0 0 0 3 6c0 3.4 5 8 5 8Z" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="8" cy="6" r="1.8" fill="currentColor"/></symbol>
+    <symbol id="i-share" viewBox="0 0 20 20"><path d="M10 13V3M6.5 6.5 10 3l3.5 3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 11v4.5A1.5 1.5 0 0 0 5.5 17h9a1.5 1.5 0 0 0 1.5-1.5V11" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 16 16"><path d="M8 1v14M1 8h14M3 3l10 10M13 3 3 13" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></symbol>
+
+    <!-- five-angle head glyphs -->
+    <symbol id="head-front" viewBox="0 0 64 64">
+      <path d="M22 44V31C22 21.5 26.4 15 32 15s10 6.5 10 16v13c0 6.6-4.1 10.5-10 10.5S22 50.6 22 44Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M21.2 32.5C20.8 21.6 25.6 13.6 32 13.6s11.2 8 10.8 18.9c-2-4.4-4.2-7.1-7-8.1-2.4 2.3-5.2 2.3-7.6 0-2.8 1-5 3.7-7 8.1Z" fill="currentColor"/>
+      <path d="M22 36.5c-1.6-.6-2.6.4-2.6 1.9 0 1.6 1.1 2.7 2.8 2.8M42 36.5c1.6-.6 2.6.4 2.6 1.9 0 1.6-1.1 2.7-2.8 2.8" fill="none" stroke="currentColor" stroke-width="1.3"/>
+      <path d="M27.6 55v4.6M36.4 55v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+      <path d="M28.2 33.4h.02M35.8 33.4h.02" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="head-side" viewBox="0 0 64 64">
+      <path d="M21.5 45.5V31.5C21.5 21.6 26 14.8 32 14.8s10.5 6.8 10.5 16.7v8.1c0 6.4-2.2 10.6-5.6 12.6-1.6 1-2.4 2.3-2.4 4.2v3.2h-6v-3.2c0-2.6-1.2-4.4-3.2-5.6-2.1-1.3-3.8-3.6-3.8-7.3Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/>
+      <path d="M20.6 33.6C20 22.4 25.2 13.6 32 13.6c6.6 0 11.4 7.6 11.2 17.6-2.2-4.6-5.4-7.4-9.6-7.8-2.6 3.6-6.6 6-11 6.6-.6 1-1.4 2.2-2 3.6Z" fill="currentColor"/>
+      <path d="M25.4 34.6c-2.9-.9-4.6 1-4.2 3 .4 1.8 2 2.7 3.9 2.7" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M22.4 45.6l-2.2 1.2M23.6 49l-2.2 1.2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="head-back" viewBox="0 0 64 64">
+      <path d="M22 44V31C22 21.5 26.4 15 32 15s10 6.5 10 16v13c0 6.6-4.1 10.5-10 10.5S22 50.6 22 44Z" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M20.9 41.6C20.3 25.6 25.2 13.4 32 13.4s11.7 12.2 11.1 28.2c-2.2-2.9-4.6-4.6-7.3-5L32 41.4l-3.8-4.8c-2.7.4-5.1 2.1-7.3 5Z" fill="currentColor"/>
+      <path d="M27.6 55v4.6M36.4 55v4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" fill="none"/>
+    </symbol>
+    <symbol id="head-top" viewBox="0 0 64 64">
+      <circle cx="32" cy="32" r="16" fill="none" stroke="currentColor" stroke-width="1.7"/>
+      <path d="M32 16.6c8.5 0 15.4 6.9 15.4 15.4 0 6.9-4.5 12.8-10.8 14.8" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="M32 23.2c4.9 0 8.9 4 8.9 8.9 0 4.1-2.8 7.5-6.6 8.6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+      <path d="M32 29.4c1.5 0 2.7 1.2 2.7 2.7 0 1.3-.9 2.4-2.1 2.6" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="progress" id="progress" aria-hidden="true"></div>
+
+<!-- ============ NAV ============ -->
+<header class="nav" id="nav">
+  <div class="nav-inner wrap">
+    <a class="brand" href="#top" aria-label="TrueCut home">
+      <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
+      <span class="brand-word">TrueCut</span>
+      <span class="brand-chip">BETA</span>
+    </a>
+    <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#gap">The gap</a>
+      <a href="#flow">The flow</a>
+      <a href="#library">Style library</a>
+      <a href="#spec">Spec sheet</a>
+      <a href="#salons">Salons</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#launch">Roadmap</a>
+    </nav>
+    <div class="nav-cta">
+      <a class="btn btn-primary btn-sm" href="#access">Early access</a>
+      <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="navLinks" aria-label="Open menu">
+        <span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============ HERO ============ -->
+<section class="hero" id="top">
+  <div class="hero-grid wrap">
+    <div class="hero-copy">
+      <p class="eyebrow reveal"><span class="dot"></span>EARLY ACCESS · JOIN THE WAITLIST FROM ANYWHERE</p>
+      <h1 class="reveal" style="--d:.06s">Stop gambling<br>on the <em>chair</em>.</h1>
+      <p class="hero-sub reveal" style="--d:.12s">TrueCut scans your head in five angles, tries the style on your&nbsp;own face, then hands your stylist a millimetre-precise spec sheet. Book a salon that has already proven the cut — on heads like yours.</p>
+      <div class="hero-actions reveal" style="--d:.18s">
+        <a class="btn btn-primary" href="#access">Join the waitlist <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn-ghost" href="#flow">Walk the flow</a>
+      </div>
+      <dl class="hero-stats reveal" style="--d:.24s">
+        <div><dt>05</dt><dd>angles per scan</dd></div>
+        <div><dt>04</dt><dd>texture groups, hard-filtered</dd></div>
+        <div><dt>01</dt><dd>link per stylist, no account</dd></div>
+        <div><dt>ANY</dt><dd>barber, anywhere</dd></div>
+      </dl>
+    </div>
+
+    <div class="hero-visual reveal" style="--d:.15s" id="heroVisual">
+      <div class="dial" aria-hidden="true"></div>
+      <div class="dial dial-inner" aria-hidden="true"></div>
+
+      <!-- phone -->
+      <div class="phone" id="phone">
+        <div class="phone-notch" aria-hidden="true"></div>
+        <div class="screen">
+          <div class="p-status"><span>9:41</span><span class="p-signal"><i></i><i></i><i></i><b></b></span></div>
+          <div class="p-appbar">
+            <span class="p-brand">truecut</span>
+            <span class="p-tag">TRY—ON</span>
+            <span class="p-dots">•••</span>
+          </div>
+          <div class="p-title">
+            <h3>Tapered afro</h3>
+            <div class="p-chips"><span class="p-chip hot">92 MATCH</span><span class="p-chip">4C COILY</span></div>
+          </div>
+          <div class="p-stage">
+            <figure class="p-photo">
+              <img src="assets/tryon-afro.jpg" alt="Try-on render of a tapered afro, shown in profile" loading="eager" width="760" height="714">
+              <span class="p-tint" aria-hidden="true"></span>
+              <span class="p-scan" aria-hidden="true"></span>
+              <i class="p-corner tl" aria-hidden="true"></i><i class="p-corner tr" aria-hidden="true"></i>
+              <i class="p-corner bl" aria-hidden="true"></i><i class="p-corner br" aria-hidden="true"></i>
+              <span class="p-cross" aria-hidden="true"></span>
+              <svg class="p-annot" viewBox="0 0 250 300" preserveAspectRatio="none" aria-hidden="true">
+                <path d="M196 168v16M188 176h16" stroke="#FF5A2A" stroke-width="1.2" stroke-linecap="round"/>
+              </svg>
+              <figcaption class="p-annot-label"><b>TAPER LINE</b><span>38 MM · GUARD 2 → 0</span></figcaption>
+              <span class="stage-tag t1">FRAMING ✓</span>
+              <span class="stage-tag t2">LIGHT ✓</span>
+              <span class="stage-tag t3">FRONT · 1/5</span>
+            </figure>
+          </div>
+          <div class="p-angles" aria-hidden="true">
+            <span class="p-angle is-on"><svg><use href="#head-front"/></svg></span>
+            <span class="p-angle"><svg style="transform:scaleX(-1)"><use href="#head-side"/></svg></span>
+            <span class="p-angle"><svg><use href="#head-side"/></svg></span>
+            <span class="p-angle"><svg><use href="#head-back"/></svg></span>
+            <span class="p-angle"><svg><use href="#head-top"/></svg></span>
+          </div>
+          <button class="p-cta" type="button" tabindex="-1">Open spec sheet <span>↗</span></button>
+          <div class="p-tabs" aria-hidden="true"><span>SCAN</span><span class="is-on">TRY</span><span>BOOK</span><span>SHARE</span></div>
+        </div>
+      </div>
+
+      <!-- floating: match card -->
+      <div class="float float-match" aria-hidden="true">
+        <p class="float-label">FOR YOU — TOP MATCH</p>
+        <div class="float-score"><span class="float-num">92</span><span class="float-pct">/100</span></div>
+        <p class="float-name">Tapered afro</p>
+        <ul class="float-reasons">
+          <li>oval face <b>✓</b></li>
+          <li>4C coily <b>✓</b></li>
+          <li>1.2 km away <b>✓</b></li>
+        </ul>
+      </div>
+
+      <!-- floating: spec card -->
+      <div class="float float-spec" aria-hidden="true">
+        <p class="float-label">STYLIST SPEC SHEET</p>
+        <dl class="float-rows">
+          <div><dt>TAPER</dt><dd>2.0 → 0</dd></div>
+          <div><dt>LINE-UP</dt><dd>38 mm</dd></div>
+          <div><dt>TEXTURE</dt><dd>4C COILY</dd></div>
+          <div><dt>FINISH</dt><dd>SPONGE TWIST</dd></div>
+        </dl>
+        <p class="float-link">truecut.app/s/TC-0114 <span>↗</span></p>
+      </div>
+
+      <!-- floating: badge -->
+      <div class="float float-badge" aria-hidden="true">
+        <span class="fb-tag">STYLE MATCH</span>
+        <span class="fb-num">92</span>
+        <span class="fb-foot">9:16 · 1:1</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ MARQUEE ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <div class="marquee-group">
+      <span>360° FIVE-ANGLE SCAN<i>✳</i></span>
+      <span>GUARD 0.5 → 2.0<i>✳</i></span>
+      <span>FADE HEIGHT 42 MM<i>✳</i></span>
+      <span>PARTING 1:1.2<i>✳</i></span>
+      <span>STRAIGHT · WAVY · CURLY · COILY<i>✳</i></span>
+      <span>SPEC SHEET VIA LINK<i>✳</i></span>
+      <span>VERIFIED STYLE RATINGS<i>✳</i></span>
+      <span>9:16 + 1:1 BADGES<i>✳</i></span>
+      <span>JOIN FROM ANYWHERE<i>✳</i></span>
+      <span>ANY BARBER, ANYWHERE<i>✳</i></span>
+    </div>
+    <div class="marquee-group">
+      <span>360° FIVE-ANGLE SCAN<i>✳</i></span>
+      <span>GUARD 0.5 → 2.0<i>✳</i></span>
+      <span>FADE HEIGHT 42 MM<i>✳</i></span>
+      <span>PARTING 1:1.2<i>✳</i></span>
+      <span>STRAIGHT · WAVY · CURLY · COILY<i>✳</i></span>
+      <span>SPEC SHEET VIA LINK<i>✳</i></span>
+      <span>VERIFIED STYLE RATINGS<i>✳</i></span>
+      <span>9:16 + 1:1 BADGES<i>✳</i></span>
+      <span>JOIN FROM ANYWHERE<i>✳</i></span>
+      <span>ANY BARBER, ANYWHERE<i>✳</i></span>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 01 GAP ============ -->
+<section class="section" id="gap">
+  <div class="wrap split">
+    <div class="split-head">
+      <p class="sec-label reveal"><span class="tick"></span>01 — THE GAP</p>
+      <h2 class="reveal" style="--d:.05s">Bad cuts aren’t bad taste. They’re lost in <em>translation</em>.</h2>
+      <p class="sec-sub reveal" style="--d:.1s">Three failures happen between the idea in your head and the mirror. TrueCut was built to close each one.</p>
+      <blockquote class="pull reveal" style="--d:.16s">
+        <p>“Just a little off the top.”</p>
+        <cite>THE FOUR MOST EXPENSIVE WORDS IN HAIRCARE — SPEC SHEETS REPLACE THEM</cite>
+      </blockquote>
+    </div>
+    <div class="gap-list">
+      <article class="gap-row reveal">
+        <span class="gap-num">01</span>
+        <div>
+          <h3>Miscommunication</h3>
+          <p>You describe it, your stylist interprets it, the mirror delivers the verdict. “A little off the top” means ten different things.</p>
+        </div>
+        <span class="gap-tag">EVERY VISIT</span>
+      </article>
+      <article class="gap-row reveal" style="--d:.08s">
+        <span class="gap-num">02</span>
+        <div>
+          <h3>Borrowed reference photos</h3>
+          <p>The photo on your phone has someone else’s head shape, face proportions and hair texture. On you, it’s fiction.</p>
+        </div>
+        <span class="gap-tag">INHERENTLY OFF</span>
+      </article>
+      <article class="gap-row reveal" style="--d:.16s">
+        <span class="gap-num">03</span>
+        <div>
+          <h3>A rating that hides everything</h3>
+          <p>An overall 4.8 blends a thousand different cuts into one number. It tells you nothing about whether this salon can do <em>yours</em>.</p>
+        </div>
+        <span class="gap-tag">AVERAGES LIE</span>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 FLOW ============ -->
+<section class="section section-panel" id="flow">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-label reveal"><span class="tick"></span>02 — THE FLOW</p>
+      <h2 class="reveal" style="--d:.05s">From scan to seat in five moves.</h2>
+      <p class="sec-sub reveal" style="--d:.1s">No measuring tape. No screenshot folder. No shrug at the end.</p>
+    </div>
+
+    <ol class="flow">
+      <li class="flow-step reveal">
+        <div class="flow-rail"><span class="flow-num">01</span><span class="flow-line"></span></div>
+        <div class="flow-body">
+          <h3>360° scan</h3>
+          <p>A guided five-angle capture — front, left, right, back, top — with live framing and lighting checks. Under two minutes, no measuring tape.</p>
+        </div>
+        <div class="flow-card corners">
+          <p class="fc-label">CAPTURE · ANGLES 01–05</p>
+          <div class="scan-strip">
+            <span class="scan-cell is-on"><svg><use href="#head-front"/></svg><b>FRONT</b></span>
+            <span class="scan-cell"><svg style="transform:scaleX(-1)"><use href="#head-side"/></svg><b>LEFT</b></span>
+            <span class="scan-cell"><svg><use href="#head-side"/></svg><b>RIGHT</b></span>
+            <span class="scan-cell"><svg><use href="#head-back"/></svg><b>BACK</b></span>
+            <span class="scan-cell"><svg><use href="#head-top"/></svg><b>TOP</b></span>
+          </div>
+          <p class="fc-foot"><span>FRAMING ✓</span><span>LIGHT ✓</span><span class="fc-hot">05/05 CAPTURED</span></p>
+        </div>
+      </li>
+
+      <li class="flow-step reveal">
+        <div class="flow-rail"><span class="flow-num">02</span><span class="flow-line"></span></div>
+        <div class="flow-body">
+          <h3>Match &amp; try on</h3>
+          <p><em>For You</em> scores styles on face shape, hair texture, location and optional cultural preference — with the reasons attached. Or type any style name and watch it render on your own portrait.</p>
+        </div>
+        <div class="flow-card corners">
+          <p class="fc-label">FOR YOU · TOP 3</p>
+          <div class="mini-rows">
+            <div class="mini-row"><span class="mr-name">Tapered afro</span><span class="mr-bar"><i style="--w:92%"></i></span><span class="mr-val">92</span></div>
+            <div class="mini-row"><span class="mr-name">High-top fade</span><span class="mr-bar"><i style="--w:91%"></i></span><span class="mr-val">91</span></div>
+            <div class="mini-row"><span class="mr-name">Mid fade, textured</span><span class="mr-bar"><i style="--w:88%"></i></span><span class="mr-val">88</span></div>
+          </div>
+          <p class="fc-foot"><span>WHY: OVAL FACE · 4C · NEARBY</span><span class="fc-hot">CULTURAL PREF ✓</span></p>
+        </div>
+      </li>
+
+      <li class="flow-step reveal">
+        <div class="flow-rail"><span class="flow-num">03</span><span class="flow-line"></span></div>
+        <div class="flow-body">
+          <h3>Stylist spec sheet</h3>
+          <p>The try-on resolves into a technical brief: guard numbers, fade height, parting, length ratios, texture notes and every angle. Stylists open it from a link — no account, no app.</p>
+        </div>
+        <div class="flow-card corners">
+          <p class="fc-label">SPEC TC-2026-0114</p>
+          <div class="mini-rows">
+            <div class="mini-row mono-row"><span class="mr-name">TAPER</span><span class="mr-dots"></span><span class="mr-val sm">2.0 → 0</span></div>
+            <div class="mini-row mono-row"><span class="mr-name">LINE-UP</span><span class="mr-dots"></span><span class="mr-val sm">38 mm</span></div>
+            <div class="mini-row mono-row"><span class="mr-name">TOP : SIDE</span><span class="mr-dots"></span><span class="mr-val sm">2.4 : 1</span></div>
+            <div class="mini-row mono-row"><span class="mr-name">TEXTURE</span><span class="mr-dots"></span><span class="mr-val sm">4C · 22% SHRINK</span></div>
+          </div>
+          <p class="fc-foot"><span class="fc-hot">OPENED VIA LINK ✓</span><span>NO LOGIN</span></p>
+        </div>
+      </li>
+
+      <li class="flow-step reveal">
+        <div class="flow-rail"><span class="flow-num">04</span><span class="flow-line"></span></div>
+        <div class="flow-body">
+          <h3>Salon match &amp; booking</h3>
+          <p>Salons ranked by rating for this exact style, how closely past cuts matched the spec, verified portfolio work and distance. The spec sheet travels with the booking.</p>
+        </div>
+        <div class="flow-card corners">
+          <p class="fc-label">SALONS · TAPERED AFRO · ≤5 KM</p>
+          <div class="mini-rows">
+            <div class="mini-row"><span class="mr-rank">01</span><span class="mr-name">Fade Lab <b>· Shoreditch</b></span><span class="mr-val">4.9</span></div>
+            <div class="mini-row"><span class="mr-rank">02</span><span class="mr-name">Crown &amp; Co <b>· Brooklyn</b></span><span class="mr-val">4.9</span></div>
+            <div class="mini-row"><span class="mr-rank">03</span><span class="mr-name">Studio Kuro <b>· Shibuya</b></span><span class="mr-val">4.8</span></div>
+          </div>
+          <p class="fc-foot"><span>SPEC ATTACHED ✓</span><span class="fc-hot">LOCAL PAYMENT</span></p>
+        </div>
+      </li>
+
+      <li class="flow-step reveal">
+        <div class="flow-rail"><span class="flow-num">05</span><span class="flow-line last"></span></div>
+        <div class="flow-body">
+          <h3>Style match badge</h3>
+          <p>Post the result as a 9:16 or 1:1 Style Match Badge to Instagram Stories, TikTok or WhatsApp. The QR carries your referral link — friends who sign up earn you a reward.</p>
+        </div>
+        <div class="flow-card corners">
+          <p class="fc-label">SHARE KIT</p>
+          <div class="share-kit">
+            <span class="sk-card sk-916"><i>92</i><b>9:16</b></span>
+            <span class="sk-card sk-11"><i>92</i><b>1:1</b></span>
+            <span class="sk-note">QR → REFERRAL LINK<br>IG · TIKTOK · WHATSAPP</span>
+          </div>
+          <p class="fc-foot"><span>1 TAP TO POST</span><span class="fc-hot">REWARD ON SIGNUP</span></p>
+        </div>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============ 03 STYLE LIBRARY ============ -->
+<section class="section" id="library">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-label reveal"><span class="tick"></span>03 — THE STYLE LIBRARY</p>
+      <h2 class="reveal" style="--d:.05s">Every cut. One <em>engine</em>.</h2>
+      <p class="sec-sub reveal" style="--d:.1s">Search any name — regional names, slang, misspellings. Texture is a hard filter, so a style is never recommended for hair it was not built for. Every result carries a spec sheet you can print, share or hand to a stylist.</p>
+    </div>
+
+    <div class="lib-controls">
+      <form class="lib-search" id="libSearchForm" role="search">
+        <svg class="lib-search-i" aria-hidden="true"><use href="#i-spark"/></svg>
+        <label class="sr-only" for="libQuery">Search the style library</label>
+        <input id="libQuery" type="search" name="q" placeholder="Search a cut — name, slang or misspelling" autocomplete="off" spellcheck="false">
+        <button class="btn btn-primary btn-sm" type="submit">Search</button>
+      </form>
+
+      <div class="lib-filters">
+        <div class="chip-row" id="libTextureChips" role="group" aria-label="Filter by hair texture">
+          <button type="button" class="chip is-on" data-texture="" aria-pressed="true">All textures</button>
+          <button type="button" class="chip" data-texture="straight" aria-pressed="false">Straight · 1A–1C</button>
+          <button type="button" class="chip" data-texture="wavy" aria-pressed="false">Wavy · 2A–2C</button>
+          <button type="button" class="chip" data-texture="curly" aria-pressed="false">Curly · 3A–3C</button>
+          <button type="button" class="chip" data-texture="coily" aria-pressed="false">Coily · 4A–4C</button>
+        </div>
+        <div class="chip-row chip-row-wrap" id="libCatChips" role="group" aria-label="Filter by category">
+          <button type="button" class="chip is-on" data-cat="" aria-pressed="true">All styles</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="lib-bar">
+      <p class="lib-count" id="libCount" role="status" aria-live="polite">Loading the library…</p>
+      <p class="lib-note">SPECS IN MM + US/UK GUARD NUMBERS · NO ACCOUNT NEEDED</p>
+    </div>
+
+    <ul class="lib-grid" id="libGrid"></ul>
+
+    <div class="lib-empty" id="libEmpty" hidden>
+      <p class="fc-label">NOT IN THE LIBRARY YET</p>
+      <h3 id="libEmptyTitle">Build it yourself</h3>
+      <p id="libEmptyText">Start from the nearest category and set every zone by hand. Any cut can still produce a spec sheet.</p>
+      <div class="lib-empty-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="libEmptyCustom">Open the custom spec builder</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="libEmptyReset">Clear filters</button>
+      </div>
+    </div>
+
+    <div class="lib-foot">
+      <p>Library: <span id="libTotal">—</span> styles · 12 Andre Walker textures · 6 zones · every spec in barber terminology.</p>
+      <button type="button" class="btn btn-ghost btn-sm" id="libCustomOpen">Custom spec — any cut <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 SPEC ============ -->
+<section class="section" id="spec">
+  <div class="wrap split split-wide">
+    <div class="split-head">
+      <p class="sec-label reveal"><span class="tick"></span>04 — THE SPEC</p>
+      <h2 class="reveal" style="--d:.05s">A brief your barber can’t <em>misread</em>.</h2>
+      <p class="sec-sub reveal" style="--d:.1s">Every try-on resolves into the language of the chair — guards, heights, partings, ratios — drawn from every angle instead of described from one.</p>
+      <ul class="ticks reveal" style="--d:.15s">
+        <li><svg class="i"><use href="#i-check"/></svg>Guard numbers &amp; fade heights</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Parting side &amp; length ratios</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Texture notes: density, shrinkage, finish</li>
+        <li><svg class="i"><use href="#i-check"/></svg>All five views, annotated</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Travels with the booking, opens by link</li>
+      </ul>
+    </div>
+
+    <div class="paper-wrap reveal" style="--d:.1s">
+      <article class="paper" aria-label="Example Stylist Spec Sheet">
+        <header class="paper-head">
+          <div class="paper-brand">
+            <svg class="paper-mark"><use href="#mark"/></svg>
+            <div><b>TRUECUT®</b><span>STYLIST SPEC SHEET</span></div>
+          </div>
+          <div class="paper-meta"><span>NO. TC-2026-0114</span><span>ISSUED 11 DEC 2026</span></div>
+        </header>
+        <div class="paper-title">
+          <h3>Tapered afro<br><em>sponge-twist finish</em></h3>
+          <div class="paper-thumbs">
+            <span><svg><use href="#head-front"/></svg>FRONT</span>
+            <span><svg style="transform:scaleX(-1)"><use href="#head-side"/></svg>L</span>
+            <span><svg><use href="#head-side"/></svg>R</span>
+            <span><svg><use href="#head-back"/></svg>BACK</span>
+            <span><svg><use href="#head-top"/></svg>TOP</span>
+          </div>
+        </div>
+        <dl class="paper-rows">
+          <div><dt>GUARD NUMBERS</dt><dd>2.0 → 0 taper · free-form top</dd></div>
+          <div><dt>TAPER HEIGHT</dt><dd>38 mm ↑ from ear line</dd></div>
+          <div><dt>PARTING</dt><dd>None · natural hairline</dd></div>
+          <div><dt>LENGTH RATIO</dt><dd>Top : Side = 2.4 : 1</dd></div>
+          <div><dt>TEXTURE NOTES</dt><dd>4C coily · ~22% shrinkage · sponge-twist finish</dd></div>
+          <div><dt>LINE-UP</dt><dd>Natural edges, light razor detail</dd></div>
+        </dl>
+        <footer class="paper-foot">
+          <div class="paper-link"><b>truecut.app/s/TC-0114</b><span>no account · no app required</span></div>
+          <span class="paper-qr" data-qr data-seed="114" aria-hidden="true"></span>
+        </footer>
+        <span class="paper-stamp" aria-hidden="true">SPEC<br>APPROVED</span>
+      </article>
+      <p class="paper-caption">CLIENT #0114 · CONSENT ON FILE · SHARED BY LINK ONLY</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 SALONS ============ -->
+<section class="section section-panel" id="salons">
+  <div class="wrap split">
+    <div class="split-head">
+      <p class="sec-label reveal"><span class="tick"></span>05 — THE SALONS</p>
+      <h2 class="reveal" style="--d:.05s">Ranked for <em>your</em> cut. Not for foot traffic.</h2>
+      <p class="sec-sub reveal" style="--d:.1s">Star ratings blend a thousand different haircuts into one blur. TrueCut scores salons on the exact style — using reviews from verified bookings only, each one rating how closely the cut matched the spec sheet.</p>
+      <ul class="factor-chips reveal" style="--d:.15s">
+        <li><svg class="i"><use href="#i-star"/></svg>Rating for this style</li>
+        <li><svg class="i"><use href="#i-check"/></svg>Spec-match on past cuts</li>
+        <li><svg class="i"><use href="#i-pin"/></svg>Verified portfolio &amp; distance</li>
+      </ul>
+      <p class="cap-note reveal" style="--d:.2s"><svg class="i"><use href="#i-lock"/></svg>Paid placement can lift a salon only within a fixed cap — a paying salon never outranks a clearly better cut.</p>
+    </div>
+
+    <div class="rank-card reveal" style="--d:.1s">
+      <header class="rank-head">
+        <div>
+          <p class="fc-label">SALONS · TAPERED AFRO</p>
+          <p class="rank-filters">4C COILY · ≤5 KM · VERIFIED ONLY</p>
+        </div>
+        <span class="sample-tag">SAMPLE DATA</span>
+      </header>
+      <ol class="rank-rows">
+        <li class="rank-row is-top">
+          <span class="rk">01</span>
+          <div class="rank-name"><h4>Fade Lab</h4><p>Shoreditch, London · <span class="rk-pro">VERIFIED STYLE PRO</span></p></div>
+          <div class="rank-score"><b>4.9</b><span>312 cuts</span></div>
+          <div class="rank-match"><span class="rm-bar"><i style="--w:96%"></i></span><em>96% match</em></div>
+        </li>
+        <li class="rank-row">
+          <span class="rk">02</span>
+          <div class="rank-name"><h4>The Coil Room</h4><p>Maboneng, Johannesburg</p></div>
+          <div class="rank-score"><b>4.9</b><span>188 cuts</span></div>
+          <div class="rank-match"><span class="rm-bar"><i style="--w:95%"></i></span><em>95% match</em></div>
+        </li>
+        <li class="rank-row">
+          <span class="rk">03</span>
+          <div class="rank-name"><h4>Crown &amp; Co.</h4><p>Brooklyn, New York</p></div>
+          <div class="rank-score"><b>4.8</b><span>204 cuts</span></div>
+          <div class="rank-match"><span class="rm-bar"><i style="--w:93%"></i></span><em>93% match</em></div>
+        </li>
+        <li class="rank-row">
+          <span class="rk">04</span>
+          <div class="rank-name"><h4>Studio Kuro</h4><p>Shibuya, Tokyo</p></div>
+          <div class="rank-score"><b>4.7</b><span>151 cuts</span></div>
+          <div class="rank-match"><span class="rm-bar"><i style="--w:91%"></i></span><em>91% match</em></div>
+        </li>
+      </ol>
+      <footer class="rank-foot"><span>REVIEWS FROM VERIFIED BOOKINGS ONLY</span><span>UPDATED WEEKLY</span></footer>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 05 PRICING ============ -->
+<section class="section" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-label reveal"><span class="tick"></span>06 — THE BUSINESS</p>
+      <h2 class="reveal" style="--d:.05s">Two sides of the chair. Both pay for <em>precision</em>.</h2>
+      <p class="sec-sub reveal" style="--d:.1s">Booking commission is the spine. Subscriptions, passes and affiliate hair care thicken it.</p>
+    </div>
+    <div class="pricing-grid">
+      <article class="price-card is-primary reveal">
+        <div class="pc-top"><span class="pc-cat">SALONS — BOOKING</span><span class="pc-flag">PRIMARY</span></div>
+        <h3>Booking commission</h3>
+        <p class="pc-price">10–20<span>%</span></p>
+        <p class="pc-per">per confirmed booking</p>
+        <ul><li>Routed, tracked and settled by TrueCut</li><li>Commission only on completed cuts</li></ul>
+      </article>
+      <article class="price-card reveal" style="--d:.06s">
+        <div class="pc-top"><span class="pc-cat">SALONS — SUBSCRIPTION</span></div>
+        <h3>Verified Style Pro</h3>
+        <p class="pc-price">$29–99<span>/mo</span></p>
+        <p class="pc-per">priority placement, capped</p>
+        <ul><li>Verified style badges on the exact cuts they do</li><li>Local trend analytics</li></ul>
+      </article>
+      <article class="price-card reveal" style="--d:.12s">
+        <div class="pc-top"><span class="pc-cat">CUSTOMERS</span></div>
+        <h3>Consumer Pro / Cut Pass</h3>
+        <p class="pc-price">$4.99–9.99<span>/mo</span></p>
+        <p class="pc-per">or $2.99 per cut</p>
+        <ul><li>Unlimited 360° try-ons</li><li>Downloadable spec sheets</li></ul>
+      </article>
+      <article class="price-card reveal" style="--d:.18s">
+        <div class="pc-top"><span class="pc-cat">AFFILIATE</span></div>
+        <h3>Hair care, matched</h3>
+        <p class="pc-price">10–25<span>%</span></p>
+        <p class="pc-per">commission per product</p>
+        <ul><li>Matched to the cut &amp; hair type</li><li>Suggested at the right moment, post-cut</li></ul>
+      </article>
+    </div>
+    <p class="pricing-note reveal">PRICED IN USD · LOCAL PAYMENT RAILS ARE ROLLED OUT AS BOOKING OPENS CITY BY CITY</p>
+  </div>
+</section>
+
+<!-- ============ 06 LOOP ============ -->
+<section class="section section-panel" id="loop">
+  <div class="wrap split">
+    <div class="badges-cluster reveal" aria-hidden="true">
+      <span class="badge-card b916">
+        <span class="bd-top"><svg class="bd-mark"><use href="#mark"/></svg>STYLE MATCH</span>
+        <span class="bd-score">92</span>
+        <span class="bd-style">TAPERED AFRO</span>
+        <span class="bd-portrait bd-photo">
+          <img src="assets/tryon-afro.jpg" alt="" aria-hidden="true">
+          <i>AFTER</i>
+        </span>
+        <span class="bd-foot"><span class="bd-qr" data-qr data-seed="916"></span><b>@tolu.cuts<br>SCAN TO GET YOURS</b></span>
+      </span>
+      <span class="badge-card b11">
+        <span class="bd-top">TRUECUT · 1:1</span>
+        <span class="bd-score">92<i>/100</i></span>
+        <span class="bd-style">STYLE MATCH — TAPERED AFRO</span>
+        <span class="bd-angles bd-thumbs">
+          <img src="assets/tryon-afro.jpg" alt="" aria-hidden="true" style="object-position: 52% 24%">
+          <img src="assets/tryon-afro.jpg" alt="" aria-hidden="true" style="object-position: 70% 60%">
+          <img src="assets/tryon-afro.jpg" alt="" aria-hidden="true" style="object-position: 30% 40%">
+        </span>
+        <span class="bd-foot"><span class="bd-qr" data-qr data-seed="11"></span><b>REFERRAL LINK<br>INSIDE THE QR</b></span>
+      </span>
+    </div>
+
+    <div class="split-head">
+      <p class="sec-label reveal"><span class="tick"></span>07 — THE LOOP</p>
+      <h2 class="reveal" style="--d:.05s">Finished cuts <em>recruit</em>.</h2>
+      <p class="sec-sub reveal" style="--d:.1s">One tap turns the result into a 9:16 or 1:1 Style Match Badge for Instagram Stories, TikTok or WhatsApp. Its QR carries your personal referral link — friends who sign up earn you a reward. Every good cut becomes an acquisition channel.</p>
+      <ul class="share-chips reveal" style="--d:.15s">
+        <li>INSTAGRAM STORIES</li><li>TIKTOK</li><li>WHATSAPP</li>
+      </ul>
+      <div class="privacy reveal" style="--d:.2s">
+        <div><svg class="i"><use href="#i-lock"/></svg><b>PRIVATE BY DEFAULT</b><p>Scans are stored privately, visible only to you.</p></div>
+        <div><svg class="i"><use href="#i-check"/></svg><b>CONSENT-GATED</b><p>Heritage details are optional and shared only with your say-so.</p></div>
+        <div><svg class="i"><use href="#i-spark"/></svg><b>NO SILENT TRAINING</b><p>Your photos never train models without separate permission.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 LAUNCH ============ -->
+<section class="section" id="launch">
+  <div class="wrap">
+    <div class="sec-head">
+      <p class="sec-label reveal"><span class="tick"></span>08 — COVERAGE</p>
+      <h2 class="reveal" style="--d:.05s">Try-on and spec sheets<br>work with <em>any</em> barber.</h2>
+      <p class="sec-sub reveal" style="--d:.1s">Join the waitlist from anywhere. Scanning, try-on and the spec sheet are not tied to a city — salon booking opens city by city as verified salons come on board.</p>
+    </div>
+
+    <div class="cities">
+      <article class="city reveal">
+        <span class="city-code" aria-hidden="true">GL</span>
+        <div class="city-top"><span class="pc-cat">COVERAGE</span><span class="city-status"><span class="dot"></span>WAITLIST OPEN</span></div>
+        <h3>Anywhere</h3>
+        <p class="city-coords">JOIN THE WAITLIST FROM ANYWHERE</p>
+        <div class="city-chips"><span>IOS</span><span>ANDROID</span><span>NO LAUNCH-CITY LOCK</span></div>
+      </article>
+      <article class="city reveal" style="--d:.08s">
+        <span class="city-code" aria-hidden="true">$</span>
+        <div class="city-top"><span class="pc-cat">BOOKING</span><span class="city-status"><span class="dot"></span>CITY BY CITY</span></div>
+        <h3>City by city</h3>
+        <p class="city-coords">SALON BOOKING OPENS AS CITIES ARE VERIFIED</p>
+        <div class="city-chips"><span>SPEC SHEET NOW</span><span>VERIFIED SALONS ONLY</span></div>
+      </article>
+      <article class="city reveal" style="--d:.16s">
+        <span class="city-code" aria-hidden="true">TX</span>
+        <div class="city-top"><span class="pc-cat">HAIR TYPE</span><span class="city-status"><span class="dot"></span>HARD FILTER</span></div>
+        <h3>Every texture</h3>
+        <p class="city-coords">BUILT FOR EVERY HAIR TYPE · 1A TO 4C</p>
+        <div class="city-chips"><span>CULTURAL STYLING</span><span>REGIONAL CUTS</span><span>ANY TOOLKIT</span></div>
+      </article>
+    </div>
+
+    <div class="road reveal">
+      <div class="road-head">
+        <span class="fc-label">SHIPPING ORDER — MVP → V1</span>
+        <span class="road-status-key"><i class="k-done"></i>DONE <i class="k-now"></i>IN BUILD <i class="k-queue"></i>QUEUED</span>
+      </div>
+      <div class="road-base">
+        <span class="road-check"><svg class="i"><use href="#i-check"/></svg></span>
+        <div class="road-body">
+          <h4>MVP foundation <span class="pill pill-done">COMPLETE</span></h4>
+          <p>Full data model, salon search &amp; recommendation API, and the guided scan screens.</p>
+          <div class="road-chips"><span>DATA MODEL ✓</span><span>SEARCH + RECOMMENDATION API ✓</span><span>GUIDED SCAN SCREENS ✓</span></div>
+        </div>
+      </div>
+      <ol class="road-steps">
+        <li class="road-step is-now">
+          <span class="road-node"></span>
+          <div class="road-body"><h4><span class="rs-num">01</span>Sign-in &amp; scan analysis <span class="pill pill-now">IN BUILD</span></h4><p>Face shape and hair texture, extracted from the five-angle scan.</p></div>
+        </li>
+        <li class="road-step">
+          <span class="road-node"></span>
+          <div class="road-body"><h4><span class="rs-num">02</span>AI try-on &amp; personalised spec sheets <span class="pill">NEXT</span></h4><p>Style render on your own portrait, resolved into the spec sheet.</p></div>
+        </li>
+        <li class="road-step">
+          <span class="road-node"></span>
+          <div class="road-body"><h4><span class="rs-num">03</span>Bookings, split payments &amp; verified reviews <span class="pill">NEXT</span></h4><p>Commission routing, settlement, and spec-match scoring on every review.</p></div>
+        </li>
+        <li class="road-step">
+          <span class="road-node"></span>
+          <div class="road-body"><h4><span class="rs-num">04</span>Badges, sharing &amp; referral rewards <span class="pill">QUEUED</span></h4><p>Share kit, QR referral links, and the reward loop behind them.</p></div>
+        </li>
+        <li class="road-step">
+          <span class="road-node"></span>
+          <div class="road-body"><h4><span class="rs-num">05</span>Salon dashboard &amp; affiliate products <span class="pill">QUEUED</span></h4><p>Trend analytics, verified style profiles, and matched hair-care commerce.</p></div>
+        </li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACCESS / CTA ============ -->
+<section class="access" id="access">
+  <div class="access-rings" aria-hidden="true"></div>
+  <div class="wrap access-inner">
+    <p class="sec-label center reveal"><span class="tick"></span>EARLY ACCESS</p>
+    <h2 class="reveal" style="--d:.05s">Your next cut,<br><em>on record</em>.</h2>
+    <p class="sec-sub center reveal" style="--d:.1s">Early access is open worldwide. Take your spot in line.</p>
+    <form class="waitlist reveal" id="waitlist" style="--d:.15s" novalidate>
+      <label class="sr-only" for="email">Email address</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+      <button class="btn btn-primary" type="submit">Get early access</button>
+    </form>
+    <p class="waitlist-fine reveal" id="waitlistFine" style="--d:.2s">One email when your invite is ready. Nothing else.</p>
+    <div class="waitlist-ok" id="waitlistOk" hidden role="status">
+      <svg class="i"><use href="#i-check"/></svg>
+      <div><b>You’re in line.</b><span>We’ll email you the moment your invite is ready.</span></div>
+    </div>
+    <p class="salon-line reveal" style="--d:.25s">Running a salon? <a href="mailto:salons@truecut.app">Join the verified list <span>↗</span></a></p>
+  </div>
+</section>
+
+</main>
+
+<!-- ============ FOOTER ============ -->
+<footer class="footer">
+  <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <a class="brand" href="#top" aria-label="TrueCut home">
+        <svg class="brand-mark"><use href="#mark"/></svg>
+        <span class="brand-word">TrueCut</span>
+      </a>
+      <p>Precision haircuts, translated. Scan, try on, spec, book — and leave with exactly the cut you asked for.</p>
+      <p class="footer-est">EST. 2026 · BUILT FOR EVERY HAIR TYPE</p>
+    </div>
+    <nav class="footer-col" aria-label="Product">
+      <h5>PRODUCT</h5>
+      <a href="#flow">How it works</a>
+      <a href="#spec">Spec sheet</a>
+      <a href="#library">Style library</a>
+      <a href="#salons">Salon ranking</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#launch">Roadmap</a>
+    </nav>
+    <nav class="footer-col" aria-label="Salons">
+      <h5>FOR SALONS</h5>
+      <a href="mailto:salons@truecut.app">Verified Style Pro</a>
+      <a href="mailto:salons@truecut.app">Claim your profile</a>
+      <a href="#salons">Style ratings</a>
+      <a href="#launch">Trend analytics</a>
+    </nav>
+    <nav class="footer-col" aria-label="Company">
+      <h5>COMPANY</h5>
+      <a href="#access">Early access</a>
+      <a href="#loop">Privacy</a>
+      <a href="mailto:hello@truecut.app">hello@truecut.app</a>
+    </nav>
+  </div>
+  <div class="wrap footer-base">
+    <span>© <span id="year">2026</span> TRUECUT · PRODUCT CONCEPT — @JEREMIAH</span>
+    <span>JOIN FROM ANYWHERE · 9:16 + 1:1 SHARE BADGES</span>
+  </div>
+</footer>
+
+<!-- ============ SPEC SHEET MODAL ============ -->
+<div class="modal" id="specModal" hidden>
+  <div class="modal-scrim" data-close></div>
+  <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="specModalTitle">
+    <header class="modal-head">
+      <p class="modal-kicker" id="specModalKicker">STYLIST SPEC SHEET</p>
+      <h3 id="specModalTitle">Spec sheet</h3>
+      <button type="button" class="modal-x" data-close aria-label="Close spec sheet"><span></span><span></span></button>
+    </header>
+    <div class="modal-body" id="specModalBody"></div>
+    <footer class="modal-foot">
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary btn-sm" id="specPrint">Print / save PDF</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="specCopy">Copy link</button>
+        <button type="button" class="btn btn-ghost btn-sm" id="specShare">Share</button>
+      </div>
+      <p class="modal-fine" id="specModalFine">Link opens without an account · no photos are stored</p>
+    </footer>
+  </div>
+</div>
+
+<!-- ============ CUSTOM SPEC MODAL ============ -->
+<div class="modal" id="customModal" hidden>
+  <div class="modal-scrim" data-close></div>
+  <div class="modal-panel modal-panel-form" role="dialog" aria-modal="true" aria-labelledby="customModalTitle">
+    <header class="modal-head">
+      <p class="modal-kicker">CUSTOM SPEC</p>
+      <h3 id="customModalTitle">Any cut, zone by zone</h3>
+      <button type="button" class="modal-x" data-close aria-label="Close custom spec builder"><span></span><span></span></button>
+    </header>
+    <form class="custom-form" id="customForm">
+      <div class="field field-wide">
+        <label for="cfName">Style name</label>
+        <input id="cfName" name="name" type="text" placeholder="e.g. The Rachel" required maxlength="60">
+      </div>
+      <div class="field">
+        <label for="cfCategory">Nearest category</label>
+        <select id="cfCategory" name="category"></select>
+      </div>
+      <div class="field">
+        <label for="cfFade">Fade type</label>
+        <select id="cfFade" name="fade_type">
+          <option value="none">none</option>
+          <option value="low">low</option>
+          <option value="mid" selected>mid</option>
+          <option value="high">high</option>
+          <option value="drop">drop</option>
+          <option value="burst">burst</option>
+          <option value="temple">temple</option>
+          <option value="skin">skin</option>
+          <option value="taper">taper</option>
+        </select>
+      </div>
+      <fieldset class="custom-zones field-wide">
+        <legend>Zone length in mm</legend>
+        <div class="zone-grid">
+          <div class="field"><label for="cfTop">Top</label><input id="cfTop" name="top" type="number" min="0" max="400" step="0.5" value="30"></div>
+          <div class="field"><label for="cfSides">Sides</label><input id="cfSides" name="sides" type="number" min="0" max="400" step="0.5" value="3"></div>
+          <div class="field"><label for="cfBack">Back</label><input id="cfBack" name="back" type="number" min="0" max="400" step="0.5" value="3"></div>
+          <div class="field"><label for="cfNape">Nape</label><input id="cfNape" name="nape" type="number" min="0" max="400" step="0.5" value="1.5"></div>
+          <div class="field"><label for="cfFringe">Fringe</label><input id="cfFringe" name="fringe" type="number" min="0" max="400" step="0.5" value="25"></div>
+          <div class="field"><label for="cfCrown">Crown</label><input id="cfCrown" name="crown" type="number" min="0" max="400" step="0.5" value="28"></div>
+        </div>
+      </fieldset>
+      <div class="field field-wide">
+        <label for="cfNotes">Barber note</label>
+        <textarea id="cfNotes" name="notes" rows="2" maxlength="240" placeholder="Anything the spec must not lose — growth pattern, cowlick, tension limits."></textarea>
+      </div>
+      <p class="custom-note field-wide">
+        <svg class="i" aria-hidden="true"><use href="#i-check"/></svg>
+        Guard numbers convert automatically. Nothing is saved — the sheet exists only for this session.
+      </p>
+      <div class="modal-actions field-wide">
+        <button type="submit" class="btn btn-primary btn-sm">Build spec sheet</button>
+        <button type="button" class="btn btn-ghost btn-sm" data-close>Cancel</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script src="data/styles.js"></script>
+<script src="engine.js"></script>
+<script src="app.js"></script>
+<script src="library.js"></script>
+
+</body>
+</html>

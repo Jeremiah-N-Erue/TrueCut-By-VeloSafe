@@ -20,3 +20,7 @@ node_modules/
 
 # Single-file preview build (generated, not published)
 truecut-preview.html
+
+# Python
+__pycache__/
+*.pyc

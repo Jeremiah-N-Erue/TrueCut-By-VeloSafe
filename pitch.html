@@ -19,6 +19,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pitch.css">
+<link rel="stylesheet" href="gallery.css">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -50,6 +51,15 @@
       </div>
     </div>
     <span class="scroll-hint" aria-hidden="true">SCROLL ↓</span>
+  </section>
+
+  <section class="slide" id="styles" aria-labelledby="t-styles" style="padding-left:0;padding-right:0">
+    <div class="inner reveal" style="padding:0 clamp(20px,7vw,120px)">
+      <p class="eyebrow">Every head · every texture</p>
+      <h2 id="t-styles">Built for real cuts, from straight to <em>coily</em>.</h2>
+      <p class="lead" style="margin-bottom:30px">Skin fades, box braids, locs, blunt bobs and silver pixies. TrueCut writes a barber-ready spec for each of them.</p>
+    </div>
+    <div data-gallery style="padding:0 clamp(12px,3vw,40px)"></div>
   </section>
 
   <section class="slide" id="problem" aria-labelledby="t-problem">
@@ -237,6 +247,7 @@
   </section>
 </main>
 
+<script src="gallery.js" defer></script>
 <script>
 (function () {
   var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));

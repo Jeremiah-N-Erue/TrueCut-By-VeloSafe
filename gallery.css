@@ -1,0 +1,55 @@
+/* TrueCut by VeloSafe — auto-playing style gallery (gallery.js) */
+.tcg { --tcg-speed: 46s; --tcg-card: clamp(170px, 19vw, 260px); position: relative; }
+.tcg-rows {
+  display: grid; gap: 14px; overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 6%, #000 94%, transparent);
+}
+.tcg-row { overflow: hidden; }
+.tcg-track {
+  display: flex; gap: 14px; width: max-content;
+  animation: tcg-scroll var(--tcg-speed) linear infinite;
+}
+.tcg-rev .tcg-track { animation-direction: reverse; animation-duration: calc(var(--tcg-speed) * 1.12); }
+.tcg:hover .tcg-track, .tcg:focus-within .tcg-track, .tcg-paused .tcg-track, .tcg-offscreen .tcg-track { animation-play-state: paused; }
+@keyframes tcg-scroll { to { transform: translateX(calc(-50% - 7px)); } }
+
+.tcg-card {
+  position: relative; flex: none; width: var(--tcg-card); aspect-ratio: 4 / 5; margin: 0;
+  border-radius: 18px; overflow: hidden; background: #1e1a14;
+  border: 1px solid rgba(243, 238, 227, 0.12);
+}
+.tcg-card img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .6s cubic-bezier(.22,.61,.24,1); }
+.tcg-card:hover img { transform: scale(1.05); }
+.tcg-card figcaption {
+  position: absolute; left: 0; right: 0; bottom: 0;
+  padding: 44px 14px 12px;
+  background: linear-gradient(180deg, transparent, rgba(10, 9, 7, 0.88) 55%);
+  color: #f3eee3;
+}
+.tcg-card b { display: block; font-family: "Instrument Serif", Georgia, serif; font-weight: 400; font-size: 20px; line-height: 1.1; }
+.tcg-card span { display: block; font: 500 10.5px/1.5 "IBM Plex Mono", monospace; letter-spacing: 0.12em; text-transform: uppercase; color: #ff7a52; margin-top: 4px; }
+.tcg-card small { display: block; font-size: 10.5px; color: #b7ae9f; margin-top: 3px; }
+
+.tcg-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-top: 16px; }
+.tcg-toggle {
+  font: 500 11px/1 "IBM Plex Mono", monospace; letter-spacing: 0.14em; text-transform: uppercase;
+  color: #f3eee3; background: transparent; border: 1px solid rgba(243, 238, 227, 0.24);
+  border-radius: 999px; padding: 10px 16px; cursor: pointer;
+}
+.tcg-toggle:hover { border-color: #f3eee3; }
+.tcg-note { font-size: 13px; color: #a39b8b; margin: 0; }
+.tcg-note a { color: inherit; }
+
+@media (max-width: 640px) {
+  .tcg { --tcg-speed: 34s; --tcg-card: 46vw; }
+  .tcg-card b { font-size: 17px; }
+}
+/* People who ask for less motion get a still row they can swipe through. */
+@media (prefers-reduced-motion: reduce) {
+  .tcg-track { animation: none; }
+  .tcg-row { overflow-x: auto; scroll-snap-type: x mandatory; }
+  .tcg-card { scroll-snap-align: start; }
+  .tcg-card[aria-hidden="true"] { display: none; }
+  .tcg-toggle { display: none; }
+}

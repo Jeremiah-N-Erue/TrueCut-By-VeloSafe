@@ -212,6 +212,8 @@
         return;
       }
       node.href = linkedin;
+      node.target = "_blank";
+      node.rel = "noopener noreferrer";
       node.hidden = false;
     });
   }

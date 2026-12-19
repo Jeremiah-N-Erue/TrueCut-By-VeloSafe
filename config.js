@@ -13,7 +13,7 @@ window.TRUECUT_CONFIG = {
      error message that asks the visitor to contact us directly. */
   CONTACT_EMAIL: "velosafetechnologies@gmail.com",
 
-  /* Founder LinkedIn profile URL. Leave empty to render nothing:
-     the link only appears once this is set to a full https:// URL. */
-  FOUNDER_LINKEDIN: ""
+  /* Founder LinkedIn profile URL. The link beside the founder name
+     opens in a new tab and does not render at all while this is empty. */
+  FOUNDER_LINKEDIN: "https://www.linkedin.com/in/jeremiah-ndidi-erue"
 };

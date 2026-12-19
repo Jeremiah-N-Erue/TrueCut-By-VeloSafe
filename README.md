@@ -52,13 +52,13 @@ window.TRUECUT_CONFIG = {
   SUPABASE_URL: "https://<project-ref>.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_…",   // safe to ship in a browser
   CONTACT_EMAIL: "velosafetechnologies@gmail.com", // footer, legal pages, form errors
-  FOUNDER_LINKEDIN: ""                             // empty = no link rendered
+  FOUNDER_LINKEDIN: "https://www.linkedin.com/in/jeremiah-ndidi-erue"
 };
 ```
 
 `CONTACT_EMAIL` is the live address: one edit in `config.js` updates the footer, both legal pages and every form error message, because those nodes carry `data-contact-email`.
 
-`FOUNDER_LINKEDIN` is intentionally empty. The LinkedIn link beside the founder name in the investor section is marked `data-founder-linkedin` and `hidden` in the HTML; `forms.js` only unhides it when the config value starts with `http://` or `https://`, so the page never ships a dead or guessed profile link. Paste the full profile URL in to turn it on.
+`FOUNDER_LINKEDIN` is the founder's live profile. The link beside the founder name in the investor section opens in a new tab with `rel="noopener noreferrer"` and a descriptive `aria-label` ("Jeremiah Ndidi Erue on LinkedIn (opens in a new tab)"). It stays hidden entirely while the value is empty or is not an `http(s)` URL, so the page can never ship a dead profile link.
 
 What `forms.js` sends for any `form[data-waitlist]`:
 
@@ -195,7 +195,7 @@ The workflow (`.github/workflows/pages.yml`) does **not** upload the repository 
 
 Canonical URLs are already set to **`https://jeremiah-n-erue.github.io/TrueCut-By-VeloSafe/`** — `og:url`, `og:image`, `twitter:image`, the canonical link on all four pages, and the `<loc>` entries in `sitemap.xml`. Every asset reference (`styles.css`, `config.js`, `forms.js`, `engine.js`, `app.js`, `library.js`, `data/styles.js`, `assets/`, icons) is **relative**, so the site works unchanged under that repository subpath. Moving to a custom domain later means editing those absolute URLs in the four `<head>` blocks plus `sitemap.xml`/`robots.txt`; no asset paths need to change.
 
-Still open: the founder LinkedIn URL (`FOUNDER_LINKEDIN`) and a registered street address for the legal pages. Delete the `<lastmod>` values in `sitemap.xml` if you would rather not date them by hand.
+Still open: a registered street address for the legal pages (the FCT registration is stated; a full street address is not). `<lastmod>` in `sitemap.xml` is set to 2026-12-19 — refresh it whenever the page changes.
 
 `.nojekyll` is committed, so a branch-based deploy (`main` → `/ (root)`) also works if you prefer that.
 

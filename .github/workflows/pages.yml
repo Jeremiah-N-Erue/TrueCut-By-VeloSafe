@@ -36,6 +36,15 @@ jobs:
           # Never publish build tooling, CI config, or the repo itself.
           rm -rf _site/scripts _site/.github _site/node_modules
 
+      - name: Minify scripts for the public site
+        run: |
+          set -euo pipefail
+          for f in engine.js library.js stylevis.js reel.js gallery.js app.js forms.js; do
+            npx --yes terser@5 "_site/$f" --compress --mangle --comments false -o "_site/$f"
+          done
+          npx --yes terser@5 _site/try.js --module --compress --mangle --comments false -o _site/try.js
+          echo "Scripts minified."
+
       - name: Verify required files
         run: |
           set -euo pipefail

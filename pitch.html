@@ -20,6 +20,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="pitch.css">
 <link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="reel.css?v=2">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body>
@@ -60,6 +61,15 @@
       <p class="lead" style="margin-bottom:30px">Skin fades, box braids, locs, blunt bobs and silver pixies. TrueCut writes a barber-ready spec for each of them.</p>
     </div>
     <div data-gallery style="padding:0 clamp(12px,3vw,40px)"></div>
+  </section>
+
+  <section class="slide" id="reel" aria-labelledby="t-reel">
+    <div class="inner reveal">
+      <p class="eyebrow">The style engine · 140 cuts</p>
+      <h2 id="t-reel">Every cut, written to the <em>millimetre</em>.</h2>
+      <p class="lead" style="margin-bottom:30px">The library behind TrueCut, playing on its own: zone lengths, guard numbers, fade height and hair types for each of 140 styles.</p>
+      <div data-reel data-reel-spec="index.html#s="></div>
+    </div>
   </section>
 
   <section class="slide" id="problem" aria-labelledby="t-problem">
@@ -248,6 +258,9 @@
 </main>
 
 <script src="gallery.js" defer></script>
+<script src="data/styles.js"></script>
+<script src="stylevis.js?v=2"></script>
+<script src="reel.js?v=2" defer></script>
 <script>
 (function () {
   var slides = Array.prototype.slice.call(document.querySelectorAll(".slide"));

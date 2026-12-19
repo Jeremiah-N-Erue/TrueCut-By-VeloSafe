@@ -115,7 +115,8 @@
         return "<li>" + escapeHtml(r) + "</li>";
       }).join("") + "</ul>";
     }
-    li.innerHTML =
+    var visual = window.TrueCutVisual ? '<div class="lib-visual">' + window.TrueCutVisual.media(style, { labels: false, sizes: "(max-width: 640px) 92vw, 360px" }) + "</div>" : "";
+    li.innerHTML = visual +
       '<div class="lib-card-top"><div><h3>' + escapeHtml(style.name) + "</h3>" +
       '<span class="lib-cat">' + escapeHtml(style.category_label) + " · " + style.gender_presentation.toUpperCase() + "</span></div>" +
       scoreBlock + "</div>" +
@@ -432,6 +433,11 @@
     // deep link: #s=<style id>
     var m = /(?:^|[#&])s=([a-z0-9-]+)/i.exec(location.hash || "");
     if (m && engine.byId[m[1]]) showSheet(engine.byId[m[1]]);
+    // the style reel and other pages link to #s=<id>: open the sheet when the hash changes too
+    window.addEventListener("hashchange", function () {
+      var h = /(?:^|[#&])s=([a-z0-9-]+)/i.exec(location.hash || "");
+      if (h && engine.byId[h[1]]) showSheet(engine.byId[h[1]]);
+    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

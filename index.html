@@ -30,6 +30,7 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:ital,wght@0,400;0,500;0,600;1,400&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css?v=20261220">
 <link rel="stylesheet" href="gallery.css">
+<link rel="stylesheet" href="reel.css?v=2">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -517,6 +518,11 @@
       <p class="sec-label reveal"><span class="tick"></span>03 — THE STYLE LIBRARY</p>
       <h2 class="reveal" style="--d:.05s">Every cut. One <em>engine</em>.</h2>
       <p class="sec-sub reveal" style="--d:.1s">Search any name — regional names, slang, misspellings. Texture is a hard filter, so a style is never recommended for hair it was not built for. Every result carries a spec sheet you can print, share or hand to a stylist.</p>
+    </div>
+
+    <div class="reveal" style="margin:8px 0 56px">
+      <p class="sec-label" style="margin-bottom:16px"><span class="tick"></span>STYLE REEL · ALL 140, AUTO-PLAYING</p>
+      <div data-reel></div>
     </div>
 
     <div class="lib-controls">
@@ -1015,7 +1021,9 @@
 <script src="data/styles.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>
-<script src="library.js"></script>
+<script src="stylevis.js?v=2"></script>
+<script src="library.js?v=2"></script>
+<script src="reel.js?v=2" defer></script>
 <script src="gallery.js" defer></script>
 
 </body>

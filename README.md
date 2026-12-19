@@ -219,3 +219,8 @@ npx playwright screenshot --viewport-size=1200,630 scripts/og-image.html og-imag
 The try-on and badge imagery uses a photo by **Gift Habeshaw** on Unsplash ([_Man facing sideways_](https://unsplash.com/photos/0nNOc6OAwLI)), free to use under the [Unsplash License](https://unsplash.com/license), stored locally in `assets/` (no hotlinking).
 
 TrueCut is a product of VeloSafe Technologies Ltd. Founder & CEO: Jeremiah Ndidi Erue. © 2026 VeloSafe Technologies Ltd.
+
+## Prototype and pitch
+
+- **`try.html`** — the working web prototype. Two paths, **Find my match** (on-device face-shape estimate + hair texture + current length → ranked styles with reasons and a guide overlay on the user's photo) and **Keep my cut** (capture the current cut zone by zone, lock zones the barber must not change). Both end in a spec sheet shared as `try.html#spec=…`, which carries measurements only, never photos. Face analysis uses MediaPipe Face Landmarker in the browser; photos never leave the device.
+- **`pitch.html`** — the public investor pitch, slide by slide, linked from the main site's navigation, hero and investor section.

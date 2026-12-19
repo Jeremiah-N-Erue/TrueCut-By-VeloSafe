@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Try the prototype — TrueCut by VeloSafe</title>
+<meta name="description" content="Try the TrueCut by VeloSafe prototype: find a cut that fits your face and hair, or lock in the cut you already love with a spec sheet any barber can follow.">
+<meta property="og:title" content="Try the prototype — TrueCut by VeloSafe">
+<meta property="og:description" content="Find my match or Keep my cut. Ends in a millimetre-precise spec sheet your barber opens by link.">
+<meta property="og:image" content="https://jeremiah-n-erue.github.io/TrueCut-By-VeloSafe/og-image.png">
+<meta property="og:url" content="https://jeremiah-n-erue.github.io/TrueCut-By-VeloSafe/try.html">
+<meta name="theme-color" content="#0f0e0c">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="try.css">
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="index.html" aria-label="TrueCut by VeloSafe — back to the main site">
+    <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="16" fill="none" stroke="#F3EEE3" stroke-width="3"/><path d="M32 9v9M32 46v9M9 32h9M46 32h9" stroke="#F3EEE3" stroke-width="3"/><path d="M22 42 42 22" stroke="#FF5A2A" stroke-width="4"/></svg>
+    <span><b>TrueCut</b><small>BY VELOSAFE</small></span>
+  </a>
+  <nav class="topbar-links" aria-label="Site">
+    <a class="hide-sm" href="pitch.html">Pitch</a>
+    <a href="index.html">Main site</a>
+    <span class="badge">Prototype</span>
+  </nav>
+</header>
+
+<main class="app" id="app">
+  <div class="progress" id="progress" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
+  <!-- ============ HOME ============ -->
+  <section class="screen active" id="s-home" aria-labelledby="h-home">
+    <p class="eyebrow">TrueCut prototype</p>
+    <h1 id="h-home">Leave with the cut <em>you meant</em>.</h1>
+    <p class="lead">Two ways in. Both end with a spec sheet your barber opens by link, written in their language: millimetres and guard numbers.</p>
+    <div class="paths">
+      <button class="path" type="button" data-path="match">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
+        <span><span class="tag">Find my match</span><strong>Show me what suits me</strong><p>We read your face shape, you tell us your hair texture, and we rank styles from 140 that fit, with the reasons.</p></span>
+      </button>
+      <button class="path" type="button" data-path="keep">
+        <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
+        <span><span class="tag">Keep my cut</span><strong>Lock in the cut I love</strong><p>Capture your current cut, zone by zone, so no barber changes it. Same result, every visit, anywhere.</p></span>
+      </button>
+    </div>
+    <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Your photos stay on your device. Face analysis runs in your browser and nothing is uploaded. Spec-sheet links carry measurements only, never photos.</span></p>
+  </section>
+
+  <!-- ============ CAPTURE ============ -->
+  <section class="screen" id="s-capture" aria-labelledby="h-capture">
+    <p class="eyebrow" id="cap-eyebrow">Step 1 · Your photo</p>
+    <h2 id="h-capture">Face the camera.</h2>
+    <p class="lead" id="cap-lead">Good light, hair visible, face inside the outline. We use it to estimate your face shape.</p>
+    <div class="cam" id="cam">
+      <video id="video" class="mirror" playsinline muted autoplay hidden></video>
+      <canvas class="photo" id="photo" hidden></canvas>
+      <canvas class="overlay" id="overlay"></canvas>
+      <div class="cam-guide" id="camGuide" hidden></div>
+      <div class="cam-empty" id="camEmpty"><p>Turn on the camera, or upload a photo from your gallery.</p></div>
+      <p class="cam-status" id="camStatus" hidden></p>
+    </div>
+    <div class="shots" id="shots" hidden>
+      <button class="shot current" type="button" data-shot="front">FRONT</button>
+      <button class="shot" type="button" data-shot="side">SIDE</button>
+      <button class="shot" type="button" data-shot="back">BACK</button>
+    </div>
+    <div class="actions">
+      <div class="row">
+        <button class="btn btn-primary" type="button" id="camStart">Turn on camera</button>
+        <button class="btn btn-primary" type="button" id="camSnap" hidden>Take photo</button>
+        <label class="btn" for="fileInput">Upload photo</label>
+        <input class="sr-only" type="file" id="fileInput" accept="image/*">
+      </div>
+      <button class="btn btn-block" type="button" id="capNext" disabled>Continue</button>
+      <button class="link-btn" type="button" id="capSkip">Skip the photo and choose by hand</button>
+    </div>
+  </section>
+
+  <!-- ============ PROFILE (match) ============ -->
+  <section class="screen" id="s-profile" aria-labelledby="h-profile">
+    <p class="eyebrow">Step 2 · About you</p>
+    <h2 id="h-profile">Your face and hair.</h2>
+    <div class="field">
+      <span class="label">Face shape</span>
+      <div class="estimate" id="faceEstimate" hidden>
+        <div><strong id="faceGuess">—</strong><span class="small" id="faceWhy"></span></div>
+        <span class="badge">From your photo</span>
+      </div>
+      <p class="small" style="margin:8px 0 10px">Confirm, or tap the shape that looks right.</p>
+      <div class="chips" id="faceChips" role="group" aria-label="Face shape"></div>
+    </div>
+    <fieldset class="field">
+      <legend>Hair texture</legend>
+      <div class="texture-grid" id="groupGrid"></div>
+      <div class="chips" id="subChips" role="group" aria-label="Texture type" style="margin-top:10px"></div>
+      <p class="small" id="subHint" style="margin-top:8px"></p>
+    </fieldset>
+    <fieldset class="field">
+      <legend>Your hair today (length in cm)</legend>
+      <div id="lengthSliders"></div>
+    </fieldset>
+    <fieldset class="field">
+      <legend>Preferences</legend>
+      <div class="chips" id="genderChips" role="group" aria-label="Style range">
+        <button class="chip" type="button" data-gender="" aria-pressed="true">Show all</button>
+        <button class="chip" type="button" data-gender="masc" aria-pressed="false">Masculine</button>
+        <button class="chip" type="button" data-gender="fem" aria-pressed="false">Feminine</button>
+      </div>
+      <label class="check" style="margin-top:10px"><input type="checkbox" id="lowMaint"> Low maintenance: a trim every 6 weeks or less often</label>
+      <label class="check"><input type="checkbox" id="readyNow"> Only cuts I can have now, with no growing out</label>
+    </fieldset>
+    <div class="actions">
+      <button class="btn btn-primary btn-block" type="button" id="toResults" disabled>Show my matches</button>
+      <button class="link-btn" type="button" data-back>Back</button>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS (match) ============ -->
+  <section class="screen" id="s-results" aria-labelledby="h-results">
+    <p class="eyebrow">Step 3 · Your matches</p>
+    <h2 id="h-results">Cuts that fit <em>you</em>.</h2>
+    <p class="lead" id="resultsLead"></p>
+    <div class="results" id="results"></div>
+    <p class="notice" id="blockedNote"></p>
+    <div class="actions">
+      <button class="btn btn-block" type="button" id="toKeepFromResults">I’d rather keep my current cut</button>
+      <button class="link-btn" type="button" data-back>Change my answers</button>
+    </div>
+  </section>
+
+  <!-- ============ KEEP: identify ============ -->
+  <section class="screen" id="s-keep" aria-labelledby="h-keep">
+    <p class="eyebrow">Step 2 · Your current cut</p>
+    <h2 id="h-keep">What is it closest to?</h2>
+    <p class="lead">Type what you’d tell a barber: a name, slang or a rough description. Misspellings are fine.</p>
+    <div class="field">
+      <label for="keepSearch">Search 140 styles</label>
+      <input type="search" id="keepSearch" placeholder="e.g. low taper, waves, two block, curly bob" autocomplete="off">
+      <div class="search-results" id="keepResults" aria-live="polite"></div>
+    </div>
+    <fieldset class="field">
+      <legend>Your hair texture</legend>
+      <div class="chips" id="keepTexture" role="group" aria-label="Texture type"></div>
+    </fieldset>
+    <div class="actions">
+      <button class="btn btn-primary btn-block" type="button" id="toTune" disabled>Fine-tune my cut</button>
+      <button class="link-btn" type="button" id="keepCustom">It’s not listed: build it from scratch</button>
+      <button class="link-btn" type="button" data-back>Back</button>
+    </div>
+  </section>
+
+  <!-- ============ KEEP: tune ============ -->
+  <section class="screen" id="s-tune" aria-labelledby="h-tune">
+    <p class="eyebrow">Step 3 · Lock it in</p>
+    <h2 id="h-tune">Set it exactly as you wear it.</h2>
+    <p class="lead" id="tuneLead">We filled in a starting point. Adjust each zone to match your cut today, and lock the zones a barber must never change.</p>
+    <div class="field">
+      <label for="cutName">Name this cut</label>
+      <input type="text" id="cutName" maxlength="60">
+    </div>
+    <fieldset class="field">
+      <legend>Length by zone · tap a zone name to lock it</legend>
+      <div id="guardSliders"></div>
+    </fieldset>
+    <div class="field">
+      <label for="fadeType">Fade</label>
+      <select id="fadeType">
+        <option value="none">No fade</option>
+        <option value="taper">Taper</option>
+        <option value="low">Low fade</option>
+        <option value="mid">Mid fade</option>
+        <option value="high">High fade</option>
+        <option value="drop">Drop fade</option>
+        <option value="burst">Burst fade</option>
+        <option value="temple">Temple fade</option>
+        <option value="skin">Skin fade</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="parting">Parting</label>
+      <select id="parting">
+        <option value="none">None, natural fall</option>
+        <option value="side part, left">Side part, left</option>
+        <option value="side part, right">Side part, right</option>
+        <option value="centre part">Centre part</option>
+        <option value="hard part, razor line">Hard part, razor line</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="lineUp">Hairline and neckline</label>
+      <select id="lineUp">
+        <option value="natural hairline, no line-up">Natural, no line-up</option>
+        <option value="crisp line-up at the temples and forehead">Crisp line-up</option>
+        <option value="soft line-up, follow the natural hairline">Soft line-up</option>
+        <option value="squared (blocked) neckline">Squared neckline</option>
+        <option value="rounded neckline">Rounded neckline</option>
+        <option value="tapered neckline">Tapered neckline</option>
+      </select>
+    </div>
+    <div class="field">
+      <label for="neverChange">Never change (your words to the barber)</label>
+      <textarea id="neverChange" placeholder="e.g. Don’t push my hairline back. Keep the length on top, I style it forward."></textarea>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary btn-block" type="button" id="buildKeep">Create my spec sheet</button>
+      <button class="link-btn" type="button" data-back>Back</button>
+    </div>
+  </section>
+
+  <!-- ============ SHEET ============ -->
+  <section class="screen" id="s-sheet" aria-labelledby="h-sheet">
+    <div class="barber-banner" id="barberBanner" hidden>
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff5a2a" stroke-width="2" aria-hidden="true"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/></svg>
+      <span><b>For the barber:</b> this client’s cut, written zone by zone. No account needed.</span>
+    </div>
+    <p class="eyebrow no-print" id="sheetEyebrow">Your spec sheet</p>
+    <h2 id="h-sheet" class="no-print">Hand this to <em>any</em> barber.</h2>
+    <div class="keep-photos no-print" id="keepPhotos" hidden></div>
+    <div class="sheet-actions">
+      <button class="btn btn-primary" type="button" id="shareSheet">Share link</button>
+      <button class="btn" type="button" id="copySheet">Copy link</button>
+      <button class="btn" type="button" id="printSheet">Print / save PDF</button>
+      <button class="btn" type="button" id="restart">Start again</button>
+    </div>
+    <div class="sheet-wrap" id="sheetWrap"></div>
+    <div class="cta-card no-print" id="ctaCard">
+      <p class="eyebrow">Like what you see?</p>
+      <h3>Get TrueCut first.</h3>
+      <p class="small" style="margin-bottom:14px">Join the waitlist for the app, with salons ranked for your exact cut and bookings that carry your spec sheet.</p>
+      <a class="btn btn-primary btn-block" href="index.html#access">Join the waitlist</a>
+    </div>
+  </section>
+</main>
+
+<dialog id="previewDialog" aria-labelledby="previewTitle">
+  <div class="dialog-body">
+    <div class="dialog-head">
+      <h2 id="previewTitle">Preview</h2>
+      <button class="icon-btn" type="button" id="previewClose" aria-label="Close preview"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="preview">
+      <div class="cam"><canvas class="photo" id="previewCanvas"></canvas></div>
+      <p class="small" id="previewNote">Guide overlay on your photo: where each zone is cut and how long it stays. Not a photo render.</p>
+      <div class="legend" id="previewLegend"></div>
+      <button class="btn btn-primary btn-block" type="button" id="previewSheet">Get the spec sheet</button>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="data/styles.js"></script>
+<script src="engine.js"></script>
+<script type="module" src="try.js"></script>
+</body>
+</html>

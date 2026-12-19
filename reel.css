@@ -10,6 +10,7 @@
   border: 1px solid rgba(179, 232, 138, 0.4);
 }
 .tcv-badge-spec { color: #ff7a52; border-color: rgba(255, 90, 42, 0.45); }
+.tcv-badge-ai { color: #9fd3ff; border-color: rgba(159, 211, 255, 0.5); }
 .tcv-credit { position: absolute; right: 8px; bottom: 6px; font-size: 9.5px; color: rgba(243, 238, 227, 0.78); text-shadow: 0 1px 3px #000; }
 
 /* ---------- reel ---------- */

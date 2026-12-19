@@ -34,8 +34,48 @@
     "two-strand-twists": ["1625536658395-2bd89a631e37", "Larry George II"],
     "freeform-locs": ["1551493923-9a1b98921caa", "Romina Farías"],
     "box-braids": ["1606416132922-22ab37c1231e", "Tahiti Spears"],
-    "cornrows": ["1594254773847-9fce26e950bc", "Alex Robinson"]
+    "cornrows": ["1673470907547-1c0c6a996095", "Ben Iwara"],
+    "pompadour": ["1618049049816-43a00d5b0c3d", "Damian Barczak"],
+    "side-part": ["1441781748960-cde3a7202d3c", "Christopher Campbell"],
+    "comb-over": ["1676321976828-dde42b35ba52", "Negar Nikkhah"],
+    "slick-back": ["1762914395007-03ca29612b9f", "abolfazl babaei"],
+    "faux-hawk": ["1695662917617-a1bfc0e2fbed", "Alex Sheldon"],
+    "braided-mohawk": ["1547547700-b3954043b1b8", "Masha Sidorova"],
+    "mohawk": ["1582403503694-8d0db75502ec", "Behrouz Jafarnezhad"],
+    "textured-crop": ["1578390432942-d323db577792", "Megan Bagshaw"],
+    "mullet": ["1700585560130-84a0a58e420f", "Good Faces"],
+    "blunt-fringe": ["1561382554-68c3e414d5d1", "Guido Fua"],
+    "curtain-bangs": ["1628292179339-74a059d128f1", "siamak poorjam"],
+    "modern-shag": ["1737064709497-078a80ded76b", "Maria Kovalets"],
+    "coily-high-puff": ["1666861302518-5a004a5b9f03", "Chibili Mugala"],
+    "afro-puff": ["1783012385316-9f077ec270dd", "melvin Ankrah"],
+    "bantu-knots": ["1614977590711-f41820a9b8b5", "fame of God studios"],
+    "360-waves": ["1720467818294-b294350fc5fb", "Clinton Dube"],
+    "wave-taper": ["1654175963392-6f873fc7ef5c", "Oswald Elsaboath"],
+    "van-dyke": ["1786910252421-32524ab0f050", "Vitaliy Shevchenko"],
+    "loc-retwist-taper": ["1642736468873-7e07556bb925", "Larry George II"],
+    "loc-updo": ["1637463640701-558bdee3c628", "Jabari Timothy"],
+    "loc-bob": ["1624584604407-8312b2c754d4", "Corey Lankford"],
+    "cornrow-bun": ["1698657056942-ea2e3dbd3ebe", "Michael Starkie"],
+    "shaved-head": ["1683339120257-498c871204d8", "Richard Sagredo"],
+    "taper-with-beard": ["1684778243737-bd5b1d4c1b75", "Stephan Louis"],
+    "taper-fade": ["1792636893217-4a317c0e4661", "Langanis Studio"],
+    "mid-fade": ["1619233543640-af09c173763b", "Eye Speak"],
+    "high-fade": ["1735150950233-d8d10d5926a8", "Victor Sirbu"],
+    "french-crop": ["1613772884837-87ba2082e2e3", "Matheus Farias"],
+    "two-block": ["1686543973136-433522659487", "Bui Hoang Long"],
+    "curly-bob": ["1676667204353-0d7f564ff960", "Ahmad Mahjoubzad"],
+    "wavy-lob": ["1574809903868-63cb05fcae76", "Lera Kogan"],
+    "one-length-long": ["1758315949140-1972ace0644e", "masiha Olfi"],
+    "beard-fade": ["1629189784191-9afdcbcb0398", "Ahmad Ebadi"]
   };
+
+  // AI-generated examples, made from each style's spec and always labelled "AI image".
+  var AI = { "burst-fade": 1, "drop-fade": 1, "temple-fade": 1 };
+  var AI_BASE = (function () {
+    var el = document.currentScript; var src = el && el.getAttribute("src") || "stylevis.js";
+    return src.replace(/stylevis\.js.*$/, "") + "assets/styles/ai/";
+  })();
 
   function photoUrl(id, w) {
     return "https://images.unsplash.com/photo-" + id + "?w=" + w + "&h=" + Math.round(w * 1.25) +
@@ -225,7 +265,9 @@
 
   function photo(style) {
     var p = PHOTOS[style.id];
-    return p ? { url: photoUrl(p[0], 480), url2x: photoUrl(p[0], 720), credit: p[1] } : null;
+    if (p) return { url: photoUrl(p[0], 480), url2x: photoUrl(p[0], 720), credit: p[1], ai: false };
+    if (AI[style.id]) { var u = AI_BASE + style.id + ".jpg"; return { url: u, url2x: u, credit: "AI-generated example", ai: true }; }
+    return null;
   }
 
   // Photo if verified, otherwise the spec-drawn profile. Returns HTML.
@@ -234,11 +276,12 @@
     var p = photo(style);
     if (p && opts.preferDrawing !== true) {
       return '<div class="tcv tcv-photo"><img src="' + p.url + '" srcset="' + p.url + ' 480w, ' + p.url2x + ' 720w" sizes="' + (opts.sizes || "320px") +
-        '" alt="' + esc(style.name) + ', real example" loading="' + (opts.eager ? "eager" : "lazy") + '" decoding="async" width="480" height="600">' +
-        '<span class="tcv-badge">Real cut</span><span class="tcv-credit">Photo: ' + esc(p.credit) + ' / Unsplash</span></div>';
+        '" alt="' + esc(style.name) + (p.ai ? ", AI-generated example image" : ", real example") + '" loading="' + (opts.eager ? "eager" : "lazy") + '" decoding="async" width="480" height="600">' +
+        (p.ai ? '<span class="tcv-badge tcv-badge-ai">AI image</span><span class="tcv-credit">AI-generated example, not a real client</span></div>'
+              : '<span class="tcv-badge">Real cut</span><span class="tcv-credit">Photo: ' + esc(p.credit) + ' / Unsplash</span></div>');
     }
     return '<div class="tcv tcv-draw">' + svg(style, opts) + '<span class="tcv-badge tcv-badge-spec">Spec view</span></div>';
   }
 
-  root.TrueCutVisual = { svg: svg, photo: photo, media: media, photos: PHOTOS };
+  root.TrueCutVisual = { svg: svg, photo: photo, media: media, photos: PHOTOS, ai: AI };
 })(window);

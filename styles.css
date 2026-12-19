@@ -1654,6 +1654,33 @@ h3 { font-weight: 600; letter-spacing: -0.01em; }
 .im-price span { font-size: 12px; color: var(--muted); }
 .im-what { font-size: 12px; line-height: 1.5; color: var(--muted); }
 
+.inv-raise {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px;
+  margin: 20px 0 24px; padding: 13px 0;
+  border-top: 1px solid var(--line); border-bottom: 1px solid var(--line);
+}
+.inv-raise-label {
+  font: 500 9.5px/1 var(--mono); letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--accent);
+}
+.inv-raise-value {
+  font-family: var(--serif); font-weight: 400; letter-spacing: -0.01em;
+  font-size: clamp(28px, 3.2vw, 38px); line-height: 1; color: var(--bone);
+}
+.inv-raise-suffix {
+  font: 400 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--muted);
+}
+.inv-linkedin {
+  display: inline-flex; align-items: center; gap: 5px;
+  margin-left: 12px; vertical-align: middle;
+  font: 500 9.5px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--accent); text-decoration: none;
+  border-bottom: 1px solid rgba(255, 90, 42, 0.35); padding-bottom: 3px;
+}
+.inv-linkedin svg { width: 9px; height: 9px; }
+.inv-linkedin:hover, .inv-linkedin:focus-visible { border-bottom-color: var(--accent); }
+.inv-linkedin[hidden] { display: none; }
 .inv-status { display: grid; gap: 10px; }
 .inv-status li { display: grid; grid-template-columns: 14px 1fr; gap: 3px 10px; align-items: start; }
 .inv-status b {

@@ -1,6 +1,5 @@
-# TrueCut by VeloSafe — https://truecut.app/
+# TrueCut by VeloSafe — https://jeremiah-n-erue.github.io/TrueCut-By-VeloSafe/
 User-agent: *
 Allow: /
-Disallow: /scripts/
 
-Sitemap: https://truecut.app/sitemap.xml
+Sitemap: https://jeremiah-n-erue.github.io/TrueCut-By-VeloSafe/sitemap.xml

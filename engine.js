@@ -527,7 +527,7 @@
         '<div class="sp-angles"><h4>PER-ANGLE NOTES</h4><ul>' + angleBlocks + '</ul></div>' +
         '<div class="sp-notes"><h4>BARBER NOTES</h4><p>' + esc(style.barber_notes || "") + '</p>' +
         (style.zone_note ? '<p class="sp-zone-note">' + esc(style.zone_note) + '</p>' : '') + '</div>' +
-        '<footer class="sp-foot"><span>' + (opts.link || "truecut.app/s/" + esc(style.id)) + '</span>' +
+        '<footer class="sp-foot"><span>' + (opts.link || "#s=" + esc(style.id)) + '</span>' +
         '<span>TRY-ON: ' + esc((style.try_on_feasibility || {}).status || "approximate") + ' · NO ACCOUNT NEEDED</span></footer>' +
         (style.custom ? '<span class="sp-stamp">CUSTOM SPEC</span>' : "") +
         '</article>';

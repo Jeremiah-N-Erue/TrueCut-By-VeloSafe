@@ -34,7 +34,7 @@ assets/afro.jpg                full-size source of the same photo
 
 favicon.svg / favicon-32.png / apple-touch-icon.png     icons
 og-image.png                   1200×630 Open Graph / Twitter card
-robots.txt / sitemap.xml       crawler files (sitemap origin is a placeholder — see below)
+robots.txt / sitemap.xml       crawler files (pointing at the live GitHub Pages origin)
 .github/workflows/pages.yml    deploys an allowlisted copy of the site to GitHub Pages
 .nojekyll                      keep Pages from running Jekyll
 ```
@@ -51,12 +51,14 @@ Every form on the site — customer early access, salon verification, investor d
 window.TRUECUT_CONFIG = {
   SUPABASE_URL: "https://<project-ref>.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_…",   // safe to ship in a browser
-  CONTACT_EMAIL: "…",                             // shown in error messages and footers
-  CONTACT_EMAIL_IS_PLACEHOLDER: true              // flip to false once it is a real inbox
+  CONTACT_EMAIL: "velosafetechnologies@gmail.com", // footer, legal pages, form errors
+  FOUNDER_LINKEDIN: ""                             // empty = no link rendered
 };
 ```
 
-> **Placeholder:** `CONTACT_EMAIL` currently reads `hello@velosafe.example`. The `.example` TLD is reserved for documentation and cannot receive mail, so replace it before launch — `CONTACT_EMAIL_IS_PLACEHOLDER` exists purely so the substitution is obvious in review.
+`CONTACT_EMAIL` is the live address: one edit in `config.js` updates the footer, both legal pages and every form error message, because those nodes carry `data-contact-email`.
+
+`FOUNDER_LINKEDIN` is intentionally empty. The LinkedIn link beside the founder name in the investor section is marked `data-founder-linkedin` and `hidden` in the HTML; `forms.js` only unhides it when the config value starts with `http://` or `https://`, so the page never ships a dead or guessed profile link. Paste the full profile URL in to turn it on.
 
 What `forms.js` sends for any `form[data-waitlist]`:
 
@@ -113,9 +115,9 @@ All three are reachable by keyboard, submit on Enter, and announce their result 
 `privacy.html` and `terms.html` are drafts, not legal advice. Both carry a visible **Draft, pending legal review** banner and a table of contents, and both are linked from the footer and from every consent checkbox.
 
 - Privacy covers what is collected today (email, role, source, consent time), the biometric data the app will collect later (face scans and photos — explicit consent only, deletable at any time, never used to train models without a separate permission), processors (Supabase, GitHub Pages), retention, rights under GDPR, Nigeria's NDPA and Vietnamese rules, deletion requests, the fact that the site sets no cookies, an 18+ launch stance with no under-16 data, and how changes are announced.
-- Terms cover the pre-launch status of the product, IP, acceptable use, disclaimers, limitation of liability and a governing-law placeholder.
+- Terms cover the pre-launch status of the product, IP, acceptable use, disclaimers, limitation of liability, and governing law: the laws of the Federal Republic of Nigeria, with the courts of the Federal Capital Territory, Abuja having exclusive jurisdiction (consumer rights under local mandatory law are preserved).
 
-Both pages read `CONTACT_EMAIL` from `config.js`, so a single edit updates the site and both policies.
+Both pages state that **VeloSafe Technologies Ltd. is registered in the Federal Capital Territory (FCT), Nigeria**, which is also carried in the site footer and the investor section. Both pages read `CONTACT_EMAIL` from `config.js`, so a single edit updates the site and both policies. The "Draft, pending legal review" banner stays on both until a lawyer signs off.
 
 ## Credibility rules
 
@@ -191,10 +193,9 @@ The workflow (`.github/workflows/pages.yml`) does **not** upload the repository 
 2. **Settings → Pages → Source: GitHub Actions.**
 3. First deploy takes about a minute; the site lands at `https://<user>.github.io/<repo>/`.
 
-Before launch, two placeholders to replace:
+Canonical URLs are already set to **`https://jeremiah-n-erue.github.io/TrueCut-By-VeloSafe/`** — `og:url`, `og:image`, `twitter:image`, the canonical link on all four pages, and the `<loc>` entries in `sitemap.xml`. Every asset reference (`styles.css`, `config.js`, `forms.js`, `engine.js`, `app.js`, `library.js`, `data/styles.js`, `assets/`, icons) is **relative**, so the site works unchanged under that repository subpath. Moving to a custom domain later means editing those absolute URLs in the four `<head>` blocks plus `sitemap.xml`/`robots.txt`; no asset paths need to change.
 
-- `sitemap.xml` — swap `https://truecut.app/` for the real origin (or the `github.io` path, which needs the repo name).
-- Canonical / `og:url` / `og:image` in `index.html` — the same origin.
+Still open: the founder LinkedIn URL (`FOUNDER_LINKEDIN`) and a registered street address for the legal pages. Delete the `<lastmod>` values in `sitemap.xml` if you would rather not date them by hand.
 
 `.nojekyll` is committed, so a branch-based deploy (`main` → `/ (root)`) also works if you prefer that.
 
@@ -209,7 +210,7 @@ npx playwright screenshot --viewport-size=1200,630 scripts/og-image.html og-imag
 ## Notes
 
 - Salon names, scores and addresses on the page are illustrative, and the ranking card is tagged `SAMPLE DATA`.
-- The investor section is deliberately factual: no market-size figures, no traction numbers, no partner logos, no funding amounts. Pricing and business model numbers match the product summary exactly (10–20% booking commission, Verified Style Pro $29–99/mo, Consumer Pro $4.99–9.99/mo or $2.99/cut, 10–25% affiliate commission).
+- The investor section is deliberately factual: no market-size figures, no traction numbers and no partner logos. The only money figures are the confirmed ones — **Raising: US$250,000 pre-seed** in the "Where we are" block, and the pricing summary (10–20% booking commission, Verified Style Pro $29–99/mo, Consumer Pro $4.99–9.99/mo or $2.99/cut, 10–25% affiliate commission). There is no use-of-funds breakdown and no valuation.
 - Custom specs are generated in the browser and never saved server-side.
 - Every style record carries a try-on feasibility status rather than implying all styles render perfectly.
 

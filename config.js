@@ -9,9 +9,11 @@ window.TRUECUT_CONFIG = {
   SUPABASE_URL: "https://pntlafbwzxmssyqchymg.supabase.co",
   SUPABASE_PUBLISHABLE_KEY: "sb_publishable_d6aolfR-JwgAPYWjjG7tdA_QhmUmIRg",
 
-  /* PLACEHOLDER — replace with the real inbox before launch.
-     Shown in the footer, on both legal pages, and in every form
+  /* Shown in the footer, on both legal pages, and in every form
      error message that asks the visitor to contact us directly. */
-  CONTACT_EMAIL: "hello@velosafe.example",
-  CONTACT_EMAIL_IS_PLACEHOLDER: true
+  CONTACT_EMAIL: "velosafetechnologies@gmail.com",
+
+  /* Founder LinkedIn profile URL. Leave empty to render nothing:
+     the link only appears once this is set to a full https:// URL. */
+  FOUNDER_LINKEDIN: ""
 };

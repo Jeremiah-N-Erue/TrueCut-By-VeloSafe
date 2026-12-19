@@ -192,7 +192,7 @@
     var forms = document.querySelectorAll("form[data-waitlist]");
     Array.prototype.forEach.call(forms, init);
 
-    // contact address placeholders across the page
+    // contact address: one value in config.js drives the site and both policies
     Array.prototype.forEach.call(document.querySelectorAll("[data-contact-email]"), function (node) {
       if (!contact) return;
       if (node.tagName === "A") {
@@ -201,6 +201,18 @@
       } else {
         node.textContent = contact;
       }
+    });
+
+    // founder LinkedIn: stays invisible until FOUNDER_LINKEDIN holds a real URL
+    var linkedin = String(cfg.FOUNDER_LINKEDIN || "").trim();
+    Array.prototype.forEach.call(document.querySelectorAll("[data-founder-linkedin]"), function (node) {
+      if (!/^https?:\/\//i.test(linkedin)) {
+        node.hidden = true;
+        node.removeAttribute("href");
+        return;
+      }
+      node.href = linkedin;
+      node.hidden = false;
     });
   }
 

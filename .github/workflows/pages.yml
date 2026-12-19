@@ -41,9 +41,10 @@ jobs:
           set -euo pipefail
           for f in index.html 404.html privacy.html terms.html styles.css \
                    config.js forms.js app.js data/styles.js favicon.svg \
-                   og-image.png robots.txt sitemap.xml .nojekyll; do
+                   og-image.png robots.txt sitemap.xml; do
             test -s "_site/$f" || { echo "::error::Missing required file: $f"; exit 1; }
           done
+          test -e "_site/.nojekyll" || { echo "::error::Missing required file: .nojekyll"; exit 1; }
           test ! -e "_site/truecut-preview.html" || { echo "::error::Preview artifact leaked into _site"; exit 1; }
           echo "Site staging verified."
 

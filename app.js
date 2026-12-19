@@ -132,45 +132,6 @@
   };
   $$("[data-qr]").forEach(drawQR);
 
-  /* ---------- waitlist ---------- */
-  const form = $("#waitlist");
-  const ok = $("#waitlistOk");
-  const fine = $("#waitlistFine");
-  const KEY = "truecut:waitlist";
-
-  const showSuccess = () => {
-    if (!form) return;
-    form.hidden = true;
-    if (fine) fine.hidden = true;
-    ok.hidden = false;
-  };
-
-  try { if (localStorage.getItem(KEY)) showSuccess(); } catch (_) { /* private mode */ }
-
-  if (form) {
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const input = $("#email");
-      const value = (input.value || "").trim();
-      const valid = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(value);
-      if (!valid) {
-        input.style.outline = "1px solid var(--accent)";
-        input.style.borderRadius = "999px";
-        input.focus();
-        input.setAttribute("aria-invalid", "true");
-        return;
-      }
-      try { localStorage.setItem(KEY, value); } catch (_) { /* no-op */ }
-      ok.querySelector("span").textContent =
-        `We’ll email ${value} the moment your invite is ready — anywhere in the world.`;
-      showSuccess();
-    });
-    $("#email").addEventListener("input", (e) => {
-      e.target.style.outline = "none";
-      e.target.removeAttribute("aria-invalid");
-    });
-  }
-
   /* ---------- current year ---------- */
   const yr = $("#year");
   if (yr) yr.textContent = String(new Date().getFullYear());

@@ -1,15 +1,22 @@
-# TrueCut — product site + universal style engine
+# TrueCut by VeloSafe — product site + universal style engine
 
-A single-page marketing site for **TrueCut**, the mobile app that ends bad haircuts caused by miscommunication: 360° head scan → realistic try-on on your own face → technical stylist spec sheet → salon match and booking → shareable Style Match Badge.
+A single-page marketing site for **TrueCut by VeloSafe**, the mobile app that ends bad haircuts caused by miscommunication: 360° head scan → realistic try-on on your own face → technical stylist spec sheet → salon match and booking → shareable Style Match Badge.
 
 Built for every hair type, from 1A to 4C, and for any barber anywhere — no launch-city restriction, and no claim on the page that the product cannot yet back up.
+
+Owner: **VeloSafe Technologies Ltd.** TrueCut is a VeloSafe product.
 
 ## What's in here
 
 ```
-index.html                     the page (hero → gap → flow → style library → spec → salons → pricing → loop → coverage)
-styles.css                     design system, layout, library + modal + print styles
-app.js                         page interactions (reveal, nav, tilt, waitlist, pseudo-QR)
+index.html                     the page (hero → investors → gap → flow → style library
+                               → spec → salons → pricing → loop → launch → access)
+privacy.html, terms.html       legal drafts (same design system, footer + form links)
+404.html                       Not Found page served by GitHub Pages
+styles.css                     design system, layout, library + modal + print + legal styles
+config.js                      Supabase URL / publishable key / contact email  ← edit this
+forms.js                       all form behaviour; posts to Supabase; replaces [data-contact-email]
+app.js                         page interactions (reveal, nav, tilt, pseudo-QR, year)
 
 data/style-schema.json         the record contract for one style (JSON Schema 2020-12)
 data/styles.json               the library — 140 styles, canonical machine-readable form
@@ -20,14 +27,95 @@ library.js                     the Style Library UI (search, filters, modals, de
 
 scripts/build_styles.py        generates the three data files from one authored source
 scripts/validate.js            the validation suite (37 checks, exit code 1 on failure)
+scripts/og-image.html          source for the 1200×630 social card
 
 assets/tryon-afro.jpg          try-on / badge imagery
 assets/afro.jpg                full-size source of the same photo
-.github/workflows/pages.yml    auto-deploy to GitHub Pages on push to main
+
+favicon.svg / favicon-32.png / apple-touch-icon.png     icons
+og-image.png                   1200×630 Open Graph / Twitter card
+robots.txt / sitemap.xml       crawler files (sitemap origin is a placeholder — see below)
+.github/workflows/pages.yml    deploys an allowlisted copy of the site to GitHub Pages
 .nojekyll                      keep Pages from running Jekyll
 ```
 
 Fonts (Instrument Serif, Instrument Sans, IBM Plex Mono) load from Google Fonts; everything else is local and offline-safe. The library ships as `data/styles.js` as well as JSON so the page also works straight from `file://` with no fetch and no build step.
+
+## Waitlist backend (Supabase)
+
+Every form on the site — customer early access, salon verification, investor deck request — is a real write. There is no fake success path left anywhere: a visitor only ever sees a success message after the API returns **201**.
+
+`config.js` is the only file you need to touch:
+
+```js
+window.TRUECUT_CONFIG = {
+  SUPABASE_URL: "https://<project-ref>.supabase.co",
+  SUPABASE_PUBLISHABLE_KEY: "sb_publishable_…",   // safe to ship in a browser
+  CONTACT_EMAIL: "…",                             // shown in error messages and footers
+  CONTACT_EMAIL_IS_PLACEHOLDER: true              // flip to false once it is a real inbox
+};
+```
+
+> **Placeholder:** `CONTACT_EMAIL` currently reads `hello@velosafe.example`. The `.example` TLD is reserved for documentation and cannot receive mail, so replace it before launch — `CONTACT_EMAIL_IS_PLACEHOLDER` exists purely so the substitution is obvious in review.
+
+What `forms.js` sends for any `form[data-waitlist]`:
+
+```
+POST {SUPABASE_URL}/rest/v1/waitlist
+apikey: <publishable key>
+Content-Type: application/json
+Prefer: return=minimal
+
+{ "email": "…", "role": "customer | salon | investor", "source": "…", "consent": true }
+```
+
+- `role` comes from `data-role` on the form (customer / salon / investor).
+- `source` is `?utm_source=` when present, otherwise the form's `data-source` label (section name), trimmed to 120 characters.
+- Response handling: **201** → success; **409** → "You're already on the list"; network failure → "nothing was saved", form re-enabled; anything else → retry message with the contact address.
+- Guard rails: email format check, required consent checkbox linked to `privacy.html`, a hidden honeypot field (`company_website`) that silently blocks bots, a disabled "Sending…" state, and `aria-busy` / focus handling on the status line.
+
+### Table + policies
+
+```sql
+create table if not exists public.waitlist (
+  id bigint generated always as identity primary key,
+  email text not null,
+  role text not null default 'customer',
+  source text,
+  consent boolean not null default false,
+  created_at timestamptz not null default now(),
+  constraint waitlist_email_key unique (email)
+);
+
+alter table public.waitlist enable row level security;
+
+-- Anonymous visitors may insert only; nothing may be read back from the browser.
+create policy "anon can join the waitlist"
+  on public.waitlist for insert to anon with check (true);
+
+grant insert on public.waitlist to anon;
+```
+
+The publishable key is designed to be public, but it can only insert — reads are denied (`permission denied for table waitlist`), so the list is never exposed by the site. Check signups in the Supabase dashboard, or export from the SQL editor.
+
+## Form coverage
+
+| Form | Section | `data-role` | Default `source` |
+|---|---|---|---|
+| Early access | `#access` | `customer` | `Early access` |
+| Verified salon list | `#salon-form` | `salon` | `Salons — verified list` |
+| Request the investor deck | `#deck` | `investor` | `Investors — deck request` |
+
+All three are reachable by keyboard, submit on Enter, and announce their result through a status line with `role="status"`.
+
+## Legal pages
+
+`privacy.html` and `terms.html` are drafts, not legal advice. Both carry a visible **Draft, pending legal review** banner and a table of contents, and both are linked from the footer and from every consent checkbox.
+
+- Privacy covers what is collected today (email, role, source, consent time), the biometric data the app will collect later (face scans and photos — explicit consent only, deletable at any time, never used to train models without a separate permission), processors (Supabase, GitHub Pages), retention, rights under GDPR, Nigeria's NDPA and Vietnamese rules, deletion requests, the fact that the site sets no cookies, an 18+ launch stance with no under-16 data, and how changes are announced.
+- Terms cover the pre-launch status of the product, IP, acceptable use, disclaimers, limitation of liability and a governing-law placeholder.
+
+Both pages read `CONTACT_EMAIL` from `config.js`, so a single edit updates the site and both policies.
 
 ## Credibility rules
 
@@ -93,37 +181,40 @@ node scripts/validate.js            # 37 checks: schema, duplicates, texture cov
 
 `scripts/validate.js` exits non-zero if any check fails, so it can run in CI.
 
-## Push this to your GitHub and go live
+Opening the site from `file://` works for everything except the forms: a browser `POST` from a `file://` origin has a `null` origin and Supabase will reject it. Serve the folder over HTTP to test a real signup.
 
-No GitHub app is connected to this workspace and no git remote or credentials exist here, so the push has to happen from your machine — it takes about a minute.
+## Deploy to GitHub Pages
+
+The workflow (`.github/workflows/pages.yml`) does **not** upload the repository root. It stages an allowlist into `_site/` — the HTML pages, CSS, the JS modules, `assets/`, `data/`, the icons and the crawler files — then deletes tooling (`scripts/`, `.github/`, the generated `truecut-preview.html`) before uploading, and fails the build if a required file is missing or the preview artifact leaks in.
+
+1. Push the repo to GitHub (`main`).
+2. **Settings → Pages → Source: GitHub Actions.**
+3. First deploy takes about a minute; the site lands at `https://<user>.github.io/<repo>/`.
+
+Before launch, two placeholders to replace:
+
+- `sitemap.xml` — swap `https://truecut.app/` for the real origin (or the `github.io` path, which needs the repo name).
+- Canonical / `og:url` / `og:image` in `index.html` — the same origin.
+
+`.nojekyll` is committed, so a branch-based deploy (`main` → `/ (root)`) also works if you prefer that.
+
+### Regenerating the social card
+
+`scripts/og-image.html` is a 1200×630 page in the brand style. Screenshot it at exactly 1200×630 to rebuild `og-image.png`:
 
 ```bash
-git init
-git add .
-git commit -m "TrueCut — style library, engine, spec sheets"
-git branch -M main
-git remote add origin https://github.com/<your-username>/truecut-site.git
-git push -u origin main
-```
-
-Then on GitHub open **Settings → Pages** and set **Source** to **GitHub Actions**. The included workflow (`.github/workflows/pages.yml`) deploys on every push to `main`; first deploy takes ~1 minute and the site lands at `https://<your-username>.github.io/truecut-site/`. Prefer branch deploys? Set Source to **Deploy from a branch → main → / (root)** — `.nojekyll` is already there.
-
-### Later edits
-
-```bash
-python3 scripts/build_styles.py && node scripts/validate.js
-git add -A && git commit -m "Style library update" && git push
+npx playwright screenshot --viewport-size=1200,630 scripts/og-image.html og-image.png
 ```
 
 ## Notes
 
 - Salon names, scores and addresses on the page are illustrative, and the ranking card is tagged `SAMPLE DATA`.
-- Pricing on the page matches the product summary: 10–20% booking commission, Verified Style Pro $29–99/mo, Cut Pass $4.99–9.99/mo or $2.99/cut, 10–25% affiliate commission.
-- The waitlist form stores the email in `localStorage` only — wire it to a backend or form service (e.g. Formspree) when ready.
+- The investor section is deliberately factual: no market-size figures, no traction numbers, no partner logos, no funding amounts. Pricing and business model numbers match the product summary exactly (10–20% booking commission, Verified Style Pro $29–99/mo, Consumer Pro $4.99–9.99/mo or $2.99/cut, 10–25% affiliate commission).
 - Custom specs are generated in the browser and never saved server-side.
+- Every style record carries a try-on feasibility status rather than implying all styles render perfectly.
 
 ## Photography credit
 
 The try-on and badge imagery uses a photo by **Gift Habeshaw** on Unsplash ([_Man facing sideways_](https://unsplash.com/photos/0nNOc6OAwLI)), free to use under the [Unsplash License](https://unsplash.com/license), stored locally in `assets/` (no hotlinking).
 
-Product concept — @Jeremiah · 2026
+TrueCut is a product of VeloSafe Technologies Ltd. Founder & CEO: Jeremiah Ndidi Erue. © 2026 VeloSafe Technologies Ltd.

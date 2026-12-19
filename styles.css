@@ -1531,3 +1531,260 @@ h3 { font-weight: 600; letter-spacing: -0.01em; }
   .spec-sheet { border-radius: 0; padding: 0; background: #fff; }
   .sp-stamp { display: none; }
 }
+
+/* ============================================================
+   BRAND LOCKUP — TrueCut by VeloSafe
+   ============================================================ */
+.brand-lockup { display: flex; flex-direction: column; gap: 3px; }
+.brand-word { display: inline-flex; align-items: center; gap: 6px; }
+.brand-by {
+  font: 500 8px/1 var(--mono); letter-spacing: 0.22em; text-transform: uppercase;
+  color: var(--faint);
+}
+
+/* ============================================================
+   SIGNUP FORMS — waitlist · salon · investor deck
+   ============================================================ */
+.signup { position: relative; display: grid; gap: 12px; width: min(520px, 100%); margin: 38px auto 0; }
+.signup-row {
+  display: flex; gap: 6px; padding: 6px;
+  border: 1px solid var(--line-strong); border-radius: 999px;
+  background: rgba(23, 20, 15, 0.75);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+  transition: border-color 0.3s;
+}
+.signup-row:focus-within { border-color: var(--accent); }
+.signup input[type="email"] {
+  flex: 1; min-width: 0;
+  background: none; border: 0; outline: 0;
+  color: var(--bone);
+  font: 400 13px/1 var(--mono); letter-spacing: 0.02em;
+  padding: 14px 18px;
+  border-radius: 999px;
+}
+.signup input[type="email"]::placeholder { color: var(--faint); }
+.signup input[type="email"].is-invalid { box-shadow: inset 0 0 0 1px var(--accent); }
+.signup .btn { padding: 14px 22px; font-size: 11px; white-space: nowrap; }
+.signup .btn[disabled] { opacity: 0.55; cursor: progress; transform: none; box-shadow: none; }
+.signup.is-sent .signup-row { opacity: 0.5; }
+.signup.is-sent .consent { opacity: 0.5; }
+
+.consent {
+  display: flex; gap: 9px; align-items: flex-start;
+  justify-content: center; text-align: left;
+  font: 400 11.5px/1.5 var(--sans); color: var(--muted);
+}
+.consent input[type="checkbox"] {
+  -webkit-appearance: none; appearance: none;
+  width: 15px; height: 15px; margin-top: 1px; flex: none;
+  border: 1px solid var(--line-strong); border-radius: 3px;
+  background: rgba(12, 11, 8, 0.7);
+  display: grid; place-items: center; cursor: pointer;
+  transition: background 0.2s, border-color 0.2s;
+}
+.consent input[type="checkbox"]:hover { border-color: var(--bone-dim); }
+.consent input[type="checkbox"]:checked { background: var(--accent); border-color: var(--accent); }
+.consent input[type="checkbox"]:checked::after {
+  content: ""; width: 7px; height: 4px;
+  border-left: 2px solid #170800; border-bottom: 2px solid #170800;
+  transform: rotate(-45deg) translate(1px, -1px);
+}
+.consent input[type="checkbox"]:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.consent label { cursor: pointer; }
+.consent a { color: var(--bone-dim); text-decoration: underline; text-underline-offset: 2px; }
+.consent a:hover { color: var(--accent); }
+
+.hp { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+
+.form-status { margin: 0; font: 400 11.5px/1.55 var(--sans); color: var(--muted); text-align: center; }
+.form-status:empty { display: none; }
+.form-status.is-ok { color: var(--green); }
+.form-status.is-error { color: var(--accent); }
+.form-status.is-busy { color: var(--muted); }
+.form-status:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+.signup-inline { width: 100%; margin: 0; }
+.signup-compact { width: 100%; margin: 0; justify-self: stretch; }
+
+.salon-signup {
+  width: min(560px, 100%); margin: 52px auto 0;
+  padding-top: 26px; border-top: 1px solid var(--line);
+  display: grid; gap: 14px;
+}
+.salon-signup-head { display: grid; gap: 8px; justify-items: center; text-align: center; }
+.salon-signup .salon-line { margin: 0; font: 400 11px/1.6 var(--mono); letter-spacing: 0.08em; color: var(--muted); text-transform: uppercase; }
+
+/* ============================================================
+   FOR INVESTORS
+   ============================================================ */
+.investors { border-top: 1px solid var(--line); }
+.inv-head { max-width: 940px; }
+.inv-thesis {
+  font-family: var(--serif); font-weight: 400;
+  font-size: clamp(30px, 3.7vw, 52px); line-height: 1.06; letter-spacing: -0.012em;
+  margin: 6px 0 4px; text-wrap: balance;
+}
+.inv-thesis em { font-style: italic; color: var(--accent); }
+.inv-head .sec-sub { max-width: 62ch; }
+
+.inv-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 46px; }
+.inv-card {
+  border: 1px solid var(--line); border-radius: 18px;
+  background: linear-gradient(165deg, var(--ink-2), var(--ink-1));
+  padding: 26px 26px 24px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.inv-card-wide { grid-column: 1 / -1; }
+.inv-card h3 { font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.12; letter-spacing: -0.01em; }
+.inv-card .fc-label { color: var(--faint); }
+
+.inv-list { display: grid; gap: 10px; }
+.inv-list li { font-size: 12.5px; line-height: 1.55; color: var(--muted); padding-left: 14px; position: relative; }
+.inv-list li::before { content: ""; position: absolute; left: 0; top: 8px; width: 5px; height: 1px; background: var(--accent); }
+.inv-list b { color: var(--bone-dim); font-weight: 600; }
+
+.inv-model { display: grid; gap: 0; }
+.inv-model li {
+  display: grid; grid-template-columns: 1.1fr 0.6fr 1.6fr; gap: 14px; align-items: baseline;
+  padding: 12px 0; border-top: 1px solid var(--line);
+}
+.inv-model li:last-child { border-bottom: 1px solid var(--line); }
+.im-name { font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone); }
+.im-price { font-family: var(--serif); font-size: 22px; line-height: 1; color: var(--accent); }
+.im-price span { font-size: 12px; color: var(--muted); }
+.im-what { font-size: 12px; line-height: 1.5; color: var(--muted); }
+
+.inv-status { display: grid; gap: 10px; }
+.inv-status li { display: grid; grid-template-columns: 14px 1fr; gap: 3px 10px; align-items: start; }
+.inv-status b {
+  grid-column: 2; grid-row: 1;
+  font: 500 11px/1.4 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--bone);
+}
+.inv-status span:not(.is-dot) { grid-column: 2; grid-row: 2; font-size: 11.5px; line-height: 1.5; color: var(--muted); }
+.is-dot {
+  grid-column: 1; grid-row: 1 / span 2;
+  width: 8px; height: 8px; border-radius: 50%; background: var(--faint);
+  align-self: start; margin-top: 5px;
+}
+.is-dot.is-done { background: var(--green); }
+.is-dot.is-now { background: var(--accent); }
+.is-dot.is-next { background: var(--faint); }
+
+.inv-note { font: 400 10.5px/1.6 var(--mono); letter-spacing: 0.06em; color: var(--faint); margin-top: 4px; }
+
+.inv-founder-body { display: flex; gap: 16px; align-items: flex-start; }
+.inv-mono {
+  width: 46px; height: 46px; flex: none; display: grid; place-items: center;
+  border: 1px solid var(--line-strong); border-radius: 50%;
+  font: 500 11px/1 var(--mono); letter-spacing: 0.1em; color: var(--accent);
+}
+.inv-founder h3 { font-size: 22px; }
+.inv-role { font: 400 10.5px/1.6 var(--mono); letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); margin-top: 4px; }
+
+.deck {
+  margin-top: 16px; border: 1px solid var(--line-strong); border-radius: 18px;
+  padding: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 26px; align-items: center;
+  background: linear-gradient(160deg, rgba(255, 90, 42, 0.06), rgba(23, 20, 15, 0.6));
+}
+.deck-copy h3 { font-family: var(--serif); font-weight: 400; font-size: 30px; line-height: 1.1; margin: 6px 0 8px; }
+.deck-copy p { font-size: 12.5px; line-height: 1.6; color: var(--muted); max-width: 42ch; }
+.deck .consent { justify-content: flex-start; }
+.deck .signup-row { flex-direction: column; border-radius: 18px; gap: 4px; }
+.deck .signup input[type="email"] { width: 100%; padding: 13px 16px; }
+.deck .signup .btn { width: 100%; justify-content: center; white-space: normal; text-align: center; }
+
+/* ============================================================
+   LEGAL PAGES + 404
+   ============================================================ */
+.legal-page { padding: 120px 0 80px; }
+.legal-wrap { width: min(820px, 100% - 48px); margin-inline: auto; }
+.legal-head { display: flex; justify-content: space-between; align-items: center; gap: 20px; padding: 18px 0; }
+.legal-nav { display: flex; gap: 20px; }
+.legal-nav a { font: 500 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+.legal-nav a:hover { color: var(--bone); }
+
+.draft-banner {
+  display: flex; flex-direction: column; gap: 8px; align-items: flex-start;
+  border: 1px solid rgba(255, 90, 42, 0.45); background: rgba(255, 90, 42, 0.08);
+  border-radius: 14px; padding: 16px 18px; margin-bottom: 34px;
+}
+.draft-banner b {
+  font: 500 10px/1.4 var(--mono); letter-spacing: 0.16em; text-transform: uppercase;
+  color: var(--accent); white-space: nowrap;
+}
+.draft-banner span { font-size: 12.5px; line-height: 1.55; color: var(--bone-dim); }
+
+.legal-page h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(38px, 5vw, 60px); line-height: 1.02; margin-bottom: 10px; }
+.legal-meta { font: 400 10px/1.7 var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--faint); margin-bottom: 36px; }
+.legal-page h2 {
+  font-family: var(--sans); font-weight: 600; font-size: 17px; letter-spacing: -0.01em;
+  margin: 38px 0 12px; padding-top: 22px; border-top: 1px solid var(--line);
+}
+.legal-page h2:first-of-type { border-top: 0; padding-top: 0; }
+.legal-page h3 { font-size: 13.5px; font-weight: 600; margin: 20px 0 8px; color: var(--bone-dim); }
+.legal-page p, .legal-page li { font-size: 13.5px; line-height: 1.72; color: var(--muted); }
+.legal-page p { margin-bottom: 12px; }
+.legal-page ul, .legal-page ol { display: grid; gap: 8px; margin: 0 0 14px; padding-left: 20px; }
+.legal-page ul li { list-style: none; position: relative; padding-left: 0; }
+.legal-page ul li::before { content: "—"; position: absolute; left: -20px; color: var(--faint); }
+.legal-page ol { list-style: decimal; }
+.legal-page ol li { list-style: decimal; padding-left: 2px; }
+.legal-page a { color: var(--bone); text-decoration: underline; text-underline-offset: 2px; }
+.legal-page a:hover { color: var(--accent); }
+.legal-page strong { color: var(--bone-dim); font-weight: 600; }
+.legal-page code {
+  font: 400 11.5px/1.5 var(--mono); background: var(--ink-3);
+  padding: 2px 6px; border-radius: 4px; color: var(--bone-dim);
+}
+.placeholder {
+  font: 400 11px/1.5 var(--mono); letter-spacing: 0.04em;
+  color: var(--accent); border-bottom: 1px dashed rgba(255, 90, 42, 0.5);
+}
+.legal-toc {
+  border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 34px;
+  display: grid; gap: 9px;
+}
+.legal-toc p { font: 500 9px/1 var(--mono); letter-spacing: 0.16em; text-transform: uppercase; color: var(--faint); }
+.legal-toc a { font-size: 12.5px; line-height: 1.4; color: var(--muted); text-decoration: none; }
+.legal-toc a:hover { color: var(--bone); }
+
+.notfound { min-height: 100vh; display: grid; place-items: center; text-align: center; padding: 100px 24px; }
+.notfound-code { font: 500 11px/1 var(--mono); letter-spacing: 0.24em; color: var(--accent); }
+.notfound h1 { font-family: var(--serif); font-weight: 400; font-size: clamp(42px, 7vw, 88px); line-height: 1; margin: 18px 0 14px; }
+.notfound p { color: var(--muted); max-width: 46ch; margin: 0 auto 28px; }
+.notfound-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+
+/* ============================================================
+   RESPONSIVE — investors, forms, legal
+   ============================================================ */
+@media (max-width: 1024px) {
+  .inv-grid { grid-template-columns: 1fr; }
+  .deck { grid-template-columns: 1fr; gap: 18px; }
+  .inv-model li { grid-template-columns: 1fr auto; }
+  .im-what { grid-column: 1 / -1; }
+}
+
+@media (max-width: 640px) {
+  .signup { margin-top: 30px; }
+  .signup-row { flex-direction: column; border-radius: 22px; padding: 10px; }
+  .signup input[type="email"] { padding: 12px 12px; font-size: 15px; }
+  .signup .btn { justify-content: center; width: 100%; }
+  .consent { justify-content: flex-start; font-size: 11px; }
+  .inv-card { padding: 22px 20px; }
+  .inv-card h3 { font-size: 23px; }
+  .inv-model li { grid-template-columns: 1fr auto; }
+  .im-price { font-size: 19px; }
+  .deck { padding: 22px 20px; }
+  .legal-page { padding: 96px 0 60px; }
+  .legal-wrap { width: calc(100% - 36px); }
+  .legal-head { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .draft-banner { flex-direction: column; gap: 8px; }
+  .brand-by { font-size: 7px; letter-spacing: 0.18em; }
+}
+
+.placeholder-tag {
+  display: inline-block; margin-left: 6px; vertical-align: middle;
+  font: 500 8.5px/1 var(--mono); letter-spacing: 0.12em; text-transform: uppercase;
+  color: var(--accent); border: 1px solid rgba(255, 90, 42, 0.42);
+  border-radius: 3px; padding: 4px 5px;
+}

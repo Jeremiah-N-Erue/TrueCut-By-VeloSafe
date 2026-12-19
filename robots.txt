@@ -1,0 +1,6 @@
+# TrueCut by VeloSafe — https://truecut.app/
+User-agent: *
+Allow: /
+Disallow: /scripts/
+
+Sitemap: https://truecut.app/sitemap.xml

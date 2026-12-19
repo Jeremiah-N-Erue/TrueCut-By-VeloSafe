@@ -1,4 +1,4 @@
-name: Deploy TrueCut site to GitHub Pages
+name: Deploy site to GitHub Pages
 
 on:
   push:
@@ -12,26 +12,54 @@ permissions:
 
 concurrency:
   group: pages
-  cancel-in-progress: false
+  cancel-in-progress: true
 
 jobs:
-  deploy:
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
+  build:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Setup Pages
-        uses: actions/configure-pages@v5
+      - name: Stage the public site
+        run: |
+          set -euo pipefail
+          mkdir -p _site
+          # Allowlist: only files the site actually serves are published.
+          cp -v ./*.html _site/ 2>/dev/null || true
+          cp -v ./*.css ./*.js ./.nojekyll _site/
+          cp -v ./robots.txt ./sitemap.xml _site/
+          cp -v ./favicon.svg ./favicon-32.png ./apple-touch-icon.png ./og-image.png _site/
+          cp -rv ./assets _site/assets
+          cp -rv ./data _site/data
+          rm -f _site/truecut-preview.html
+          # Never publish build tooling, CI config, or the repo itself.
+          rm -rf _site/scripts _site/.github _site/node_modules
+
+      - name: Verify required files
+        run: |
+          set -euo pipefail
+          for f in index.html 404.html privacy.html terms.html styles.css \
+                   config.js forms.js app.js data/styles.js favicon.svg \
+                   og-image.png robots.txt sitemap.xml .nojekyll; do
+            test -s "_site/$f" || { echo "::error::Missing required file: $f"; exit 1; }
+          done
+          test ! -e "_site/truecut-preview.html" || { echo "::error::Preview artifact leaked into _site"; exit 1; }
+          echo "Site staging verified."
 
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
+          retention-days: 1
 
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4

@@ -3,12 +3,27 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TrueCut — The cut you asked for, actually delivered</title>
-<meta name="description" content="TrueCut scans your head in five angles, tries hairstyles on your own face, hands your stylist a millimetre-precise spec sheet, and books a salon with proven results for that exact cut. Built for every hair type, from 1A to 4C.">
+<title>TrueCut by VeloSafe — The cut you asked for, actually delivered</title>
+<meta name="description" content="TrueCut by VeloSafe scans your head in five angles, tries hairstyles on your own face, hands your stylist a millimetre-precise spec sheet, and books a salon with proven results for that exact cut. Built for every hair type, from 1A to 4C.">
 <meta name="theme-color" content="#0E0D0A">
-<meta property="og:title" content="TrueCut — Stop gambling on the chair">
-<meta property="og:description" content="360° scan. Try-on on your own face. A stylist spec sheet they can't misread. Salons ranked for your exact cut.">
+<meta property="og:title" content="TrueCut by VeloSafe — Stop gambling on the chair">
+<meta property="og:description" content="360° scan. Try-on on your own face. A stylist spec sheet they can't misread. Salons ranked for your exact cut. A VeloSafe product.">
 <meta property="og:type" content="website">
+<meta property="og:site_name" content="TrueCut by VeloSafe">
+<meta property="og:url" content="https://truecut.app/">
+<meta property="og:image" content="https://truecut.app/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="TrueCut by VeloSafe — precision haircuts, translated into a stylist spec sheet.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="TrueCut by VeloSafe — Stop gambling on the chair">
+<meta name="twitter:description" content="Scan your head, try the cut on your own face, hand your stylist a millimetre-precise spec sheet, and book a salon proven on that exact style.">
+<meta name="twitter:image" content="https://truecut.app/og-image.png">
+<meta name="twitter:image:alt" content="TrueCut by VeloSafe — stylist spec sheet.">
+<link rel="canonical" href="https://truecut.app/">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230E0D0A'/%3E%3Ccircle cx='32' cy='32' r='16' fill='none' stroke='%23F3EEE3' stroke-width='2.5'/%3E%3Cpath d='M32 9v9M32 46v9M9 32h9M46 32h9' stroke='%23F3EEE3' stroke-width='2.5'/%3E%3Cpath d='M22 42 42 22' stroke='%23FF5A2A' stroke-width='3.5'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -67,16 +82,18 @@
 <!-- ============ NAV ============ -->
 <header class="nav" id="nav">
   <div class="nav-inner wrap">
-    <a class="brand" href="#top" aria-label="TrueCut home">
+    <a class="brand" href="#top" aria-label="TrueCut by VeloSafe — home">
       <svg class="brand-mark" aria-hidden="true"><use href="#mark"/></svg>
-      <span class="brand-word">TrueCut</span>
-      <span class="brand-chip">BETA</span>
+      <span class="brand-lockup">
+        <span class="brand-word">TrueCut<span class="brand-chip">BETA</span></span>
+        <span class="brand-by">by VeloSafe</span>
+      </span>
     </a>
     <nav class="nav-links" id="navLinks" aria-label="Primary">
+      <a href="#investors">Investors</a>
       <a href="#gap">The gap</a>
       <a href="#flow">The flow</a>
       <a href="#library">Style library</a>
-      <a href="#spec">Spec sheet</a>
       <a href="#salons">Salons</a>
       <a href="#pricing">Pricing</a>
       <a href="#launch">Roadmap</a>
@@ -188,6 +205,108 @@
         <span class="fb-num">92</span>
         <span class="fb-foot">9:16 · 1:1</span>
       </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ INVESTORS ============ -->
+<section class="section section-panel investors" id="investors">
+  <div class="wrap">
+    <div class="inv-head">
+      <p class="sec-label reveal"><span class="tick"></span>FOR INVESTORS · PRE-SEED</p>
+      <p class="inv-thesis reveal" style="--d:.05s">TrueCut turns the haircut — a global, high-frequency, trust-driven purchase — into a <em>precise, verifiable, bookable spec</em>.</p>
+      <p class="sec-sub reveal" style="--d:.1s">A short, factual brief. No market-size estimates, no traction claims, no partners we cannot name yet.</p>
+    </div>
+
+    <div class="inv-grid">
+      <article class="inv-card reveal">
+        <p class="fc-label">01 — THE PROBLEM</p>
+        <h3>People leave with a cut they did not ask for.</h3>
+        <ul class="inv-list">
+          <li><b>Miscommunication.</b> The idea in the client's head does not survive the conversation in the chair.</li>
+          <li><b>Borrowed reference photos.</b> Someone else's head shape, face proportions and hair texture rarely transfer.</li>
+          <li><b>Generic ratings.</b> A salon's overall star rating says nothing about the one style you are asking for.</li>
+        </ul>
+      </article>
+
+      <article class="inv-card reveal" style="--d:.06s">
+        <p class="fc-label">02 — WHY NOW</p>
+        <h3>The inputs finally exist on a phone.</h3>
+        <ul class="inv-list">
+          <li><b>Realistic AI try-on.</b> Style transfer on a portrait is finally convincing enough to decide with.</li>
+          <li><b>Cameras that can scan a head.</b> A guided five-angle capture is possible on hardware people already own.</li>
+          <li><b>Mobile-first booking habits.</b> Booking, paying and sharing a result now happen in the same app.</li>
+        </ul>
+      </article>
+
+      <article class="inv-card inv-card-wide reveal" style="--d:.12s">
+        <p class="fc-label">03 — BUSINESS MODEL</p>
+        <h3>Both sides of the chair pay for precision.</h3>
+        <ul class="inv-model">
+          <li><span class="im-name">Booking commission</span><span class="im-price">10–20%</span><span class="im-what">per confirmed booking, routed through TrueCut</span></li>
+          <li><span class="im-name">Verified Style Pro</span><span class="im-price">$29–99<span>/mo</span></span><span class="im-what">salon subscription: priority placement, verified style badges, local trend analytics</span></li>
+          <li><span class="im-name">Consumer Pro / Cut Pass</span><span class="im-price">$4.99–9.99<span>/mo</span></span><span class="im-what">unlimited try-ons and downloadable spec sheets, or $2.99 per cut</span></li>
+          <li><span class="im-name">Affiliate hair care</span><span class="im-price">10–25%</span><span class="im-what">commission on products matched to the cut and hair type</span></li>
+        </ul>
+      </article>
+
+      <article class="inv-card reveal" style="--d:.18s">
+        <p class="fc-label">04 — DEFENSIBILITY</p>
+        <h3>The moat is the spec, not the render.</h3>
+        <ul class="inv-list">
+          <li><b>Ratings for each specific style.</b> Reviews only from verified bookings, each one scoring whether the cut matched the spec sheet.</li>
+          <li><b>A spec-sheet data loop.</b> Every finished cut returns a structured record — guard lengths, fade landmark, texture notes — so matching improves with each booking.</li>
+          <li><b>A texture-inclusive library.</b> 140 styles spanning straight 1A through coily 4C, with regional and cultural styling treated as first-class, not an afterthought.</li>
+        </ul>
+      </article>
+
+      <article class="inv-card reveal" style="--d:.24s">
+        <p class="fc-label">05 — WHERE WE ARE</p>
+        <h3>Pre-seed. Built, not promised.</h3>
+        <ul class="inv-status">
+          <li><span class="is-dot is-done"></span><b>140-style library</b><span>Built and validated</span></li>
+          <li><span class="is-dot is-done"></span><b>Spec-sheet generator</b><span>Working in demo</span></li>
+          <li><span class="is-dot is-now"></span><b>Mobile app</b><span>Prototype in development</span></li>
+          <li><span class="is-dot is-next"></span><b>Booking &amp; payments</b><span>Next in build order</span></li>
+        </ul>
+        <p class="inv-note">Stated as it is: no funding raised, no launch market live, no partner logos to show.</p>
+      </article>
+
+      <article class="inv-card inv-founder reveal" style="--d:.3s">
+        <p class="fc-label">FOUNDER</p>
+        <div class="inv-founder-body">
+          <span class="inv-mono" aria-hidden="true">JNE</span>
+          <div>
+            <h3>Jeremiah Ndidi Erue</h3>
+            <p class="inv-role">Founder &amp; CEO, VeloSafe Technologies</p>
+            <p class="inv-note">Building TrueCut as the first product of VeloSafe Technologies Ltd.</p>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="deck reveal" id="deck">
+      <div class="deck-copy">
+        <p class="fc-label">INVESTOR DECK</p>
+        <h3>Request the deck</h3>
+        <p>Leave an email and we will send the pre-seed deck. One email, no list-sharing, no drip sequence.</p>
+      </div>
+      <form class="signup signup-compact" id="deckForm" data-waitlist data-role="investor" data-source="Investors — deck request" novalidate>
+        <div class="signup-row">
+          <label class="sr-only" for="deckEmail">Email address</label>
+          <input type="email" id="deckEmail" name="email" placeholder="you@fund.com" autocomplete="email" required>
+          <button class="btn btn-primary" type="submit">Request the investor deck</button>
+        </div>
+        <div class="consent">
+          <input type="checkbox" id="deckConsent" name="consent" required>
+          <label for="deckConsent">I agree to the <a href="privacy.html">Privacy Policy</a>.</label>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="deckHp">Company website</label>
+          <input type="text" id="deckHp" name="company_website" tabindex="-1" autocomplete="off">
+        </div>
+        <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+      </form>
     </div>
   </div>
 </section>
@@ -691,17 +810,48 @@
     <p class="sec-label center reveal"><span class="tick"></span>EARLY ACCESS</p>
     <h2 class="reveal" style="--d:.05s">Your next cut,<br><em>on record</em>.</h2>
     <p class="sec-sub center reveal" style="--d:.1s">Early access is open worldwide. Take your spot in line.</p>
-    <form class="waitlist reveal" id="waitlist" style="--d:.15s" novalidate>
-      <label class="sr-only" for="email">Email address</label>
-      <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
-      <button class="btn btn-primary" type="submit">Get early access</button>
+
+    <form class="signup signup-center reveal" id="waitlist" data-waitlist data-role="customer" data-source="Early access" style="--d:.15s" novalidate>
+      <div class="signup-row">
+        <label class="sr-only" for="email">Email address</label>
+        <input type="email" id="email" name="email" placeholder="you@example.com" autocomplete="email" required>
+        <button class="btn btn-primary" type="submit">Get early access</button>
+      </div>
+      <div class="consent">
+        <input type="checkbox" id="waitlistConsent" name="consent" required>
+        <label for="waitlistConsent">I agree to the <a href="privacy.html">Privacy Policy</a>.</label>
+      </div>
+      <div class="hp" aria-hidden="true">
+        <label for="waitlistHp">Company website</label>
+        <input type="text" id="waitlistHp" name="company_website" tabindex="-1" autocomplete="off">
+      </div>
+      <p class="form-status" data-form-status role="status" aria-live="polite"></p>
     </form>
+
     <p class="waitlist-fine reveal" id="waitlistFine" style="--d:.2s">One email when your invite is ready. Nothing else.</p>
-    <div class="waitlist-ok" id="waitlistOk" hidden role="status">
-      <svg class="i"><use href="#i-check"/></svg>
-      <div><b>You’re in line.</b><span>We’ll email you the moment your invite is ready.</span></div>
+
+    <div class="salon-signup reveal" id="salon-form" style="--d:.25s">
+      <div class="salon-signup-head">
+        <p class="fc-label">FOR SALONS</p>
+        <p class="salon-line">Running a salon? Join the verified list.</p>
+      </div>
+      <form class="signup signup-inline" id="salonForm" data-waitlist data-role="salon" data-source="Salons — verified list" novalidate>
+        <div class="signup-row">
+          <label class="sr-only" for="salonEmail">Salon contact email</label>
+          <input type="email" id="salonEmail" name="email" placeholder="salon@yourbusiness.com" autocomplete="email" required>
+          <button class="btn btn-ghost" type="submit">Join the verified list</button>
+        </div>
+        <div class="consent">
+          <input type="checkbox" id="salonConsent" name="consent" required>
+          <label for="salonConsent">I agree to the <a href="privacy.html">Privacy Policy</a>.</label>
+        </div>
+        <div class="hp" aria-hidden="true">
+          <label for="salonHp">Company website</label>
+          <input type="text" id="salonHp" name="company_website" tabindex="-1" autocomplete="off">
+        </div>
+        <p class="form-status" data-form-status role="status" aria-live="polite"></p>
+      </form>
     </div>
-    <p class="salon-line reveal" style="--d:.25s">Running a salon? <a href="mailto:salons@truecut.app">Join the verified list <span>↗</span></a></p>
   </div>
 </section>
 
@@ -711,17 +861,19 @@
 <footer class="footer">
   <div class="wrap footer-grid">
     <div class="footer-brand">
-      <a class="brand" href="#top" aria-label="TrueCut home">
+      <a class="brand" href="#top" aria-label="TrueCut by VeloSafe — home">
         <svg class="brand-mark"><use href="#mark"/></svg>
-        <span class="brand-word">TrueCut</span>
+        <span class="brand-lockup">
+          <span class="brand-word">TrueCut</span>
+          <span class="brand-by">by VeloSafe</span>
+        </span>
       </a>
       <p>Precision haircuts, translated. Scan, try on, spec, book — and leave with exactly the cut you asked for.</p>
-      <p class="footer-est">EST. 2026 · BUILT FOR EVERY HAIR TYPE</p>
+      <p class="footer-est">PRE-SEED · BUILT FOR EVERY HAIR TYPE</p>
     </div>
     <nav class="footer-col" aria-label="Product">
       <h5>PRODUCT</h5>
       <a href="#flow">How it works</a>
-      <a href="#spec">Spec sheet</a>
       <a href="#library">Style library</a>
       <a href="#salons">Salon ranking</a>
       <a href="#pricing">Pricing</a>
@@ -729,20 +881,22 @@
     </nav>
     <nav class="footer-col" aria-label="Salons">
       <h5>FOR SALONS</h5>
-      <a href="mailto:salons@truecut.app">Verified Style Pro</a>
-      <a href="mailto:salons@truecut.app">Claim your profile</a>
+      <a href="#salon-form">Join the verified list</a>
       <a href="#salons">Style ratings</a>
+      <a href="#pricing">Verified Style Pro</a>
       <a href="#launch">Trend analytics</a>
     </nav>
     <nav class="footer-col" aria-label="Company">
       <h5>COMPANY</h5>
-      <a href="#access">Early access</a>
-      <a href="#loop">Privacy</a>
-      <a href="mailto:hello@truecut.app">hello@truecut.app</a>
+      <a href="#investors">Investors</a>
+      <a href="#deck">Request the deck</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="mailto:" data-contact-email>hello@velosafe.example</a>
     </nav>
   </div>
   <div class="wrap footer-base">
-    <span>© <span id="year">2026</span> TRUECUT · PRODUCT CONCEPT — @JEREMIAH</span>
+    <span>© <span id="year">2026</span> VELOSAFE TECHNOLOGIES LTD. TRUECUT IS A VELOSAFE PRODUCT.</span>
     <span>JOIN FROM ANYWHERE · 9:16 + 1:1 SHARE BADGES</span>
   </div>
 </footer>
@@ -827,6 +981,8 @@
   </div>
 </div>
 
+<script src="config.js"></script>
+<script src="forms.js"></script>
 <script src="data/styles.js"></script>
 <script src="engine.js"></script>
 <script src="app.js"></script>

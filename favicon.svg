@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="TrueCut by VeloSafe">
+  <rect width="64" height="64" rx="14" fill="#0E0D0A"/>
+  <circle cx="32" cy="32" r="16" fill="none" stroke="#F3EEE3" stroke-width="2.5"/>
+  <path d="M32 9v9M32 46v9M9 32h9M46 32h9" stroke="#F3EEE3" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M22 42 42 22" stroke="#FF5A2A" stroke-width="3.5" stroke-linecap="round"/>
+</svg>

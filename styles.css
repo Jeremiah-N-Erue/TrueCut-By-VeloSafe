@@ -1815,3 +1815,10 @@ h3 { font-weight: 600; letter-spacing: -0.01em; }
   color: var(--accent); border: 1px solid rgba(255, 90, 42, 0.42);
   border-radius: 3px; padding: 4px 5px;
 }
+
+/* Navigation: keep one line on mid-size screens; the full list stays in the mobile menu and the footer. */
+.nav-links a { white-space: nowrap; }
+@media (min-width: 981px) and (max-width: 1360px) {
+  .nav-links { gap: 22px; }
+  .nav-links a.nav-opt { display: none; }
+}

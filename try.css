@@ -315,3 +315,42 @@ dialog::backdrop { background: rgba(6, 5, 4, 0.78); }
   border: 1.5px solid #b23c25; border-radius: 4px; padding: 7px 9px;
   transform: rotate(-7deg); opacity: 0.8;
 }
+
+/* ---------- Auto / manual mode ---------- */
+.path-hint { font-size: 13.5px; color: var(--muted); margin: -4px 0 18px; }
+.path-hint b { color: var(--bone-dim); font-weight: 600; }
+.mode-pick { display: grid; gap: 10px; }
+.mode-btn {
+  text-align: left; background: var(--ink-2); border: 1px solid var(--line-strong); border-radius: 16px; padding: 14px 16px;
+  color: var(--bone); cursor: pointer; display: grid; gap: 4px; font: inherit;
+}
+.mode-btn strong { font-size: 17px; font-weight: 600; }
+.mode-btn span { font-size: 13.5px; color: var(--muted); }
+.mode-btn .tag { font: 500 10px/1 var(--mono); letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); }
+.mode-btn.mode-auto { border-color: var(--accent); background: linear-gradient(180deg, rgba(255,90,42,0.12), rgba(255,90,42,0.04)); }
+.mode-btn:hover:not([disabled]) { border-color: var(--bone-dim); }
+.mode-btn.mode-auto:hover:not([disabled]) { border-color: #ff7a52; }
+.mode-btn[disabled] { opacity: 0.45; cursor: not-allowed; }
+#s-profile:not(.auto) .auto-only { display: none !important; }
+#s-profile.auto .manual-only { display: none !important; }
+#s-profile.auto.has-face #faceChips, #s-profile.auto.has-face #faceField > .small { display: none; }
+#s-profile.auto #subChips, #s-profile.auto #subHint { display: none; }
+
+/* ---------- Results: card button ---------- */
+.result .row { display: flex; flex-wrap: wrap; gap: 8px; }
+.result .btn-card { border-color: var(--accent); color: var(--bone); }
+.result.top-pick { border-color: rgba(255, 90, 42, 0.55); }
+
+/* ---------- Sheet extras ---------- */
+.sheet-actions .btn-wide { grid-column: 1 / -1; border-color: var(--accent); }
+.find-card h3, .cta-card h3 { font-family: var(--serif); font-weight: 400; font-size: 28px; margin: 2px 0 6px; }
+
+/* ---------- Look card dialog ---------- */
+#cardDialog { max-width: 560px; }
+.card-frame { margin: 12px 0; border-radius: 14px; overflow: hidden; background: var(--ink); border: 1px solid var(--line); min-height: 160px; display: grid; place-items: center; }
+.card-frame img { display: block; width: 100%; height: auto; }
+.card-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card-actions .btn { min-height: 44px; font-size: 14px; text-align: center; justify-content: center; }
+.card-note { margin-top: 10px; }
+
+[hidden] { display: none !important; }

@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="try.css">
+<link rel="stylesheet" href="try.css?v=2">
 <link rel="stylesheet" href="gallery.css">
 </head>
 <body>
@@ -51,6 +51,7 @@
         <span><span class="tag">Keep my cut</span><strong>Lock in the cut I love</strong><p>Capture your current cut, zone by zone, so no barber changes it. Same result, every visit, anywhere.</p></span>
       </button>
     </div>
+    <p class="path-hint">Not sure? Start with <b>Find my match</b>. You can switch to Keep my cut at any point.</p>
     <div data-gallery data-gallery-compact style="margin:6px -20px 22px"></div>
     <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Your photos stay on your device. Face analysis runs in your browser and nothing is uploaded. Spec-sheet links carry measurements only, never photos.</span></p>
   </section>
@@ -80,6 +81,14 @@
         <label class="btn" for="fileInput">Upload photo</label>
         <input class="sr-only" type="file" id="fileInput" accept="image/*">
       </div>
+      <div class="mode-pick" id="modePick" hidden>
+        <button class="mode-btn mode-auto" type="button" id="capAuto" disabled>
+          <span class="tag">Recommended</span><strong>Auto-suggest my look</strong><span>Two quick taps, then your best cut and a look card to share.</span>
+        </button>
+        <button class="mode-btn" type="button" id="capManual" disabled>
+          <strong>Set it myself</strong><span>Choose face shape, texture type, lengths and preferences.</span>
+        </button>
+      </div>
       <button class="btn btn-block" type="button" id="capNext" disabled>Continue</button>
       <button class="link-btn" type="button" id="capSkip">Skip the photo and choose by hand</button>
     </div>
@@ -87,9 +96,10 @@
 
   <!-- ============ PROFILE (match) ============ -->
   <section class="screen" id="s-profile" aria-labelledby="h-profile">
-    <p class="eyebrow">Step 2 · About you</p>
+    <p class="eyebrow" id="profileEyebrow">Step 2 · About you</p>
     <h2 id="h-profile">Your face and hair.</h2>
-    <div class="field">
+    <p class="lead auto-only" id="autoLead">We read your face shape from your photo. Two quick taps and we’ll pick your best cut.</p>
+    <div class="field" id="faceField">
       <span class="label">Face shape</span>
       <div class="estimate" id="faceEstimate" hidden>
         <div><strong id="faceGuess">—</strong><span class="small" id="faceWhy"></span></div>
@@ -99,27 +109,39 @@
       <div class="chips" id="faceChips" role="group" aria-label="Face shape"></div>
     </div>
     <fieldset class="field">
-      <legend>Hair texture</legend>
+      <legend>Your hair type</legend>
       <div class="texture-grid" id="groupGrid"></div>
       <div class="chips" id="subChips" role="group" aria-label="Texture type" style="margin-top:10px"></div>
       <p class="small" id="subHint" style="margin-top:8px"></p>
     </fieldset>
-    <fieldset class="field">
+    <fieldset class="field auto-only">
+      <legend>Your hair today</legend>
+      <div class="chips" id="lenChips" role="group" aria-label="Hair length today">
+        <button class="chip" type="button" data-len="short" aria-pressed="false">Short</button>
+        <button class="chip" type="button" data-len="medium" aria-pressed="false">Medium, to the jaw</button>
+        <button class="chip" type="button" data-len="long" aria-pressed="false">Long, past the shoulders</button>
+      </div>
+    </fieldset>
+    <fieldset class="field manual-only">
       <legend>Your hair today (length in cm)</legend>
       <div id="lengthSliders"></div>
     </fieldset>
     <fieldset class="field">
-      <legend>Preferences</legend>
-      <div class="chips" id="genderChips" role="group" aria-label="Style range">
-        <button class="chip" type="button" data-gender="" aria-pressed="true">Show all</button>
-        <button class="chip" type="button" data-gender="masc" aria-pressed="false">Masculine</button>
-        <button class="chip" type="button" data-gender="fem" aria-pressed="false">Feminine</button>
+      <legend>Show me</legend>
+      <div class="chips" id="genderChips" role="group" aria-label="Which styles to show">
+        <button class="chip" type="button" data-gender="" aria-pressed="true">All styles</button>
+        <button class="chip" type="button" data-gender="masc" aria-pressed="false">Men’s cuts</button>
+        <button class="chip" type="button" data-gender="fem" aria-pressed="false">Women’s cuts</button>
       </div>
-      <label class="check" style="margin-top:10px"><input type="checkbox" id="lowMaint"> Low maintenance: a trim every 6 weeks or less often</label>
-      <label class="check"><input type="checkbox" id="readyNow"> Only cuts I can have now, with no growing out</label>
+      <p class="small" style="margin-top:8px">Any style can be worn by anyone. This only shortens the list; unisex cuts always show.</p>
+      <div class="manual-only">
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="lowMaint"> Low maintenance: a trim every 6 weeks or less often</label>
+        <label class="check"><input type="checkbox" id="readyNow"> Only cuts I can have now, with no growing out</label>
+      </div>
     </fieldset>
     <div class="actions">
       <button class="btn btn-primary btn-block" type="button" id="toResults" disabled>Show my matches</button>
+      <button class="link-btn auto-only" type="button" id="toManual">Set more details myself</button>
       <button class="link-btn" type="button" data-back>Back</button>
     </div>
   </section>
@@ -230,8 +252,16 @@
       <button class="btn" type="button" id="copySheet">Copy link</button>
       <button class="btn" type="button" id="printSheet">Print / save PDF</button>
       <button class="btn" type="button" id="restart">Start again</button>
+      <button class="btn btn-wide" type="button" id="sheetCard">Create my look card</button>
     </div>
     <div class="sheet-wrap" id="sheetWrap"></div>
+    <div class="cta-card find-card no-print" id="findCard">
+      <p class="eyebrow">Ready to book?</p>
+      <h3>Find a barber near you.</h3>
+      <p class="small" style="margin-bottom:14px" id="findHint">Opens your maps app with barbers and salons nearby. Show them this spec sheet, or let them scan your look card.</p>
+      <a class="btn btn-block" id="findBarber" href="https://www.google.com/maps/search/?api=1&amp;query=barber%20shop%20near%20me" target="_blank" rel="noopener">Find barbers near me</a>
+      <p class="small" style="margin-top:10px">Coming with the app: partner salons ranked for your exact cut and hair type.</p>
+    </div>
     <div class="cta-card no-print" id="ctaCard">
       <p class="eyebrow">Like what you see?</p>
       <h3>Get TrueCut first.</h3>
@@ -256,11 +286,35 @@
   </div>
 </dialog>
 
+<dialog id="cardDialog" aria-labelledby="cardTitle">
+  <div class="dialog-body">
+    <div class="dialog-head">
+      <h2 id="cardTitle">Your look card</h2>
+      <button class="icon-btn" type="button" id="cardClose" aria-label="Close look card"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="chips" id="cardLayout" role="group" aria-label="Card size">
+      <button class="chip" type="button" data-layout="post" aria-pressed="true">Post · 4:5</button>
+      <button class="chip" type="button" data-layout="story" aria-pressed="false">Story · 9:16</button>
+    </div>
+    <div class="card-frame" id="cardFrame"><p class="small">Making your card…</p></div>
+    <div class="card-actions">
+      <button class="btn btn-primary" type="button" id="cardShare">Share</button>
+      <button class="btn" type="button" id="cardSave">Save image</button>
+      <button class="btn" type="button" id="cardSheet">Spec sheet</button>
+      <a class="btn" id="cardFind" href="#" target="_blank" rel="noopener">Barbers near me</a>
+    </div>
+    <p class="small card-note" id="cardNote">Made on your device. Your photo is never uploaded. The QR code opens your spec sheet for the barber.</p>
+  </div>
+</dialog>
+
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <script src="data/styles.js"></script>
 <script src="engine.js"></script>
-<script type="module" src="try.js"></script>
+<script src="stylevis.js?v=3"></script>
+<script src="vendor/qrcode.js"></script>
+<script src="lookcard.js?v=1"></script>
+<script type="module" src="try.js?v=2"></script>
 <script src="gallery.js" defer></script>
 </body>
 </html>

@@ -5,7 +5,9 @@
        texture + current length → ranked styles with reasons.
      · Keep my cut   — capture the cut you already wear, zone by
        zone, lock what must never change.
-   Both end in a spec sheet a barber opens by link (#spec=…).
+   Both end in a spec sheet a barber opens by link (#spec=…), and a
+   shareable Look Card (before / after + QR to the spec sheet).
+   Auto mode: two taps after the photo, then the best cut and its card.
    Photos never leave the device; links carry measurements only.
    ============================================================ */
 
@@ -39,6 +41,9 @@ const state = {
   texture: null,
   lengths: { top: 4, sides: 1.5, back: 2 },
   gender: "",
+  mode: "manual",           // "auto" | "manual"
+  hairLen: null,            // auto mode: "short" | "medium" | "long"
+  lastPayload: null,        // payload of the sheet on screen
   keepStyle: null,
   keepCustom: false,
   locked: new Set(),
@@ -98,6 +103,9 @@ function setupCapture() {
     ? "Front, side and back, so your barber sees exactly what to repeat. The front photo also reads your face shape."
     : "Good light, hair visible, face inside the outline. We use it to estimate your face shape.";
   $("#shots").hidden = !keep;
+  $("#modePick").hidden = keep;
+  $("#capNext").hidden = !keep;
+  $("#capSkip").textContent = keep ? "Skip the photos and describe my cut" : "Skip the photo and choose by hand";
   state.shot = "front";
   refreshShots();
   updateCapNext();
@@ -120,7 +128,10 @@ $$(".shot").forEach((s) => s.addEventListener("click", () => {
 }));
 
 function updateCapNext() {
-  $("#capNext").disabled = !state.photos.front;
+  const ready = !!state.photos.front;
+  $("#capNext").disabled = !ready;
+  $("#capAuto").disabled = !ready;
+  $("#capManual").disabled = !ready;
 }
 
 async function startCamera() {
@@ -304,16 +315,45 @@ function drawLandmarkHint(points) {
   ctx.stroke();
 }
 
-$("#capNext").addEventListener("click", () => {
-  if (state.path === "match") { buildProfile(); show("s-profile"); }
-  else { buildKeep(); show("s-keep"); }
-});
+$("#capNext").addEventListener("click", () => { buildKeep(); show("s-keep"); });
+$("#capAuto").addEventListener("click", () => { state.mode = "auto"; buildProfile(); show("s-profile"); });
+$("#capManual").addEventListener("click", () => { state.mode = "manual"; buildProfile(); show("s-profile"); });
 $("#capSkip").addEventListener("click", () => {
-  if (state.path === "match") { buildProfile(); show("s-profile"); }
+  if (state.path === "match") { state.mode = "manual"; buildProfile(); show("s-profile"); }
   else { buildKeep(); show("s-keep"); }
 });
 
 /* ---------------- profile (match) ---------------- */
+const LEN_PRESETS = {
+  short: { top: 4, sides: 1.5, back: 2 },
+  medium: { top: 15, sides: 10, back: 12 },
+  long: { top: 35, sides: 30, back: 32 }
+};
+
+function applyMode() {
+  const auto = state.mode === "auto";
+  const sec = $("#s-profile");
+  sec.classList.toggle("auto", auto);
+  sec.classList.toggle("has-face", !!state.faceGuess);
+  $("#profileEyebrow").textContent = auto ? "Step 2 · Two quick taps" : "Step 2 · About you";
+  $("#h-profile").textContent = auto ? "Tell us about your hair." : "Your face and hair.";
+  $("#autoLead").textContent = state.faceGuess
+    ? `We read your face shape from your photo (${state.faceGuess}). Two quick taps and we’ll pick your best cut.`
+    : "Pick your face shape and hair type, and we’ll pick your best cut.";
+  $("#toResults").textContent = auto ? "Show my best look" : "Show my matches";
+  validateProfile();
+}
+$("#toManual").addEventListener("click", () => { state.mode = "manual"; applyMode(); });
+$$("#lenChips .chip").forEach((c) => c.addEventListener("click", () => {
+  state.hairLen = c.dataset.len;
+  state.lengths = Object.assign({}, LEN_PRESETS[state.hairLen]);
+  $$("#lenChips .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+  ["top", "sides", "back"].forEach((z) => {
+    const i = $("#len-" + z); if (i) { i.value = state.lengths[z]; $("#out-" + z).textContent = state.lengths[z] + " cm"; }
+  });
+  validateProfile();
+}));
+
 function buildProfile() {
   const est = $("#faceEstimate");
   if (state.faceGuess) {
@@ -323,12 +363,13 @@ function buildProfile() {
   } else est.hidden = true;
 
   $("#faceChips").innerHTML = FACE_SHAPES.map((f) =>
-    `<button class="chip" type="button" data-face="${f}" aria-pressed="${state.faceShape === f}">${cap(f)}</button>`).join("");
+    `<button class="chip" type="button" data-face="${f}" aria-pressed="${(state.faceShape || state.faceGuess) === f}">${cap(f)}</button>`).join("");
   $$("#faceChips .chip").forEach((c) => c.addEventListener("click", () => {
     state.faceShape = c.dataset.face;
     $$("#faceChips .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
     validateProfile();
   }));
+  if (state.mode === "auto" && state.faceGuess && !state.faceShape) state.faceShape = state.faceGuess;
 
   renderTexturePicker($("#groupGrid"), $("#subChips"), $("#subHint"), validateProfile);
 
@@ -345,7 +386,7 @@ function buildProfile() {
       $("#out-" + z).textContent = input.value + " cm";
     });
   });
-  validateProfile();
+  applyMode();
 }
 
 function renderTexturePicker(grid, subs, hint, onChange) {
@@ -377,7 +418,8 @@ function renderTexturePicker(grid, subs, hint, onChange) {
 }
 
 function validateProfile() {
-  $("#toResults").disabled = !(state.faceShape && state.texture);
+  const needLen = state.mode === "auto" && !state.hairLen;
+  $("#toResults").disabled = !(state.faceShape && state.texture) || needLen;
 }
 $$("#genderChips .chip").forEach((c) => c.addEventListener("click", () => {
   state.gender = c.dataset.gender;
@@ -385,7 +427,11 @@ $$("#genderChips .chip").forEach((c) => c.addEventListener("click", () => {
 }));
 
 /* ---------------- results (match) ---------------- */
-$("#toResults").addEventListener("click", () => { renderResults(); show("s-results"); });
+$("#toResults").addEventListener("click", () => {
+  const top = renderResults();
+  show("s-results");
+  if (state.mode === "auto" && top) setTimeout(() => openLookCard({ style: top.style, result: top }), 350);
+});
 
 function fullLengths() {
   const l = state.lengths;
@@ -401,8 +447,11 @@ function renderResults() {
     limit: 200
   });
   let list = rec.results;
-  if ($("#lowMaint").checked) list = list.filter((r) => r.maintenance >= 6);
-  if ($("#readyNow").checked) list = list.filter((r) => r.weeksNeeded === 0);
+  // "Show me" is a filter, not a score: keep the chosen range plus unisex cuts.
+  if (state.gender) list = list.filter((r) => r.style.gender_presentation === state.gender || r.style.gender_presentation === "any");
+  list.forEach((r) => { r.reasons = r.reasons.filter((x) => !/^Catalogued as/.test(x)); });
+  if (state.mode === "manual" && $("#lowMaint").checked) list = list.filter((r) => r.maintenance >= 6);
+  if (state.mode === "manual" && $("#readyNow").checked) list = list.filter((r) => r.weeksNeeded === 0);
   const top = list.slice(0, 6);
   store("lastMatch", { texture: state.texture, face: state.faceShape, ids: top.map((r) => r.style.id) });
 
@@ -413,12 +462,13 @@ function renderResults() {
     ? `${rec.blockedCount} styles were left out because they don’t work on ${state.texture} hair. TrueCut never suggests them.`
     : "";
 
+  lastResults = top;
   $("#results").innerHTML = top.map((r, i) => {
     const s = r.style;
     const circ = 2 * Math.PI * 27;
     const ready = r.weeksNeeded === 0;
     return `
-    <article class="result">
+    <article class="result${i === 0 ? " top-pick" : ""}">
       <div class="result-top">
         <div class="score" aria-label="Match score ${r.score} out of 100">
           <svg viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="32" r="27" fill="none" stroke="rgba(243,238,227,.12)" stroke-width="5"/><circle cx="32" cy="32" r="27" fill="none" stroke="#ff5a2a" stroke-width="5" stroke-linecap="round" stroke-dasharray="${(circ * r.score / 100).toFixed(1)} ${circ.toFixed(1)}"/></svg>
@@ -432,6 +482,7 @@ function renderResults() {
       <ul>${r.reasons.slice(0, 3).map((x) => `<li>${esc(x)}</li>`).join("")}</ul>
       <span class="pill ${ready ? "ready" : ""}">${ready ? "Ready now" : "Grow " + r.weeksNeeded + " wk" + (r.weeksNeeded === 1 ? "" : "s")}</span><span class="pill">Trim every ${r.maintenance} wks</span>
       <div class="row">
+        <button class="btn btn-card" type="button" data-card="${i}">Look card</button>
         ${state.landmarks ? `<button class="btn" type="button" data-preview="${esc(s.id)}">Preview on me</button>` : ""}
         <button class="btn btn-primary" type="button" data-sheet="${esc(s.id)}">Spec sheet</button>
       </div>
@@ -440,7 +491,13 @@ function renderResults() {
 
   $$("[data-preview]").forEach((b) => b.addEventListener("click", () => openPreview(engine.byId[b.dataset.preview])));
   $$("[data-sheet]").forEach((b) => b.addEventListener("click", () => openMatchSheet(engine.byId[b.dataset.sheet])));
+  $$("[data-card]").forEach((b) => b.addEventListener("click", () => {
+    const r = lastResults[Number(b.dataset.card)];
+    if (r) openLookCard({ style: r.style, result: r });
+  }));
+  return top[0] || null;
 }
+let lastResults = [];
 
 $("#toKeepFromResults").addEventListener("click", () => { state.path = "keep"; buildKeep(); show("s-keep"); });
 
@@ -638,6 +695,13 @@ $("#buildKeep").addEventListener("click", () => {
     lk: Array.from(state.locked),
     b: $("#neverChange").value.slice(0, 400)
   };
+  // Shorter links (and easier QR codes): leave out values that are the defaults.
+  if (payload.p === "none") delete payload.p;
+  if (payload.l === "natural hairline, no line-up") delete payload.l;
+  if (!payload.lk.length) delete payload.lk;
+  if (!payload.b) delete payload.b;
+  if (!payload.id) delete payload.id;
+  if (!payload.t) delete payload.t;
   store("lastKeep", payload);
   renderSheet(payload, false);
   show("s-sheet");
@@ -697,9 +761,10 @@ function buildKeepStyle(pl) {
   return style;
 }
 
+function specLink(pl) { return location.href.split("#")[0] + "#spec=" + encode(pl); }
 function renderSheet(pl, barberView) {
-  const base = location.href.split("#")[0];
-  currentLink = base + "#spec=" + encode(pl);
+  state.lastPayload = pl;
+  currentLink = specLink(pl);
   let style, sheet;
   if (pl.k === "keep") {
     style = buildKeepStyle(pl);
@@ -728,8 +793,20 @@ function renderSheet(pl, barberView) {
   $("#h-sheet").innerHTML = barberView ? "Cut it <em>exactly</em> like this." : "Hand this to <em>any</em> barber.";
   $("#restart").textContent = barberView ? "Try TrueCut yourself" : "Start again";
   $("#ctaCard").hidden = false;
+  $("#sheetCard").hidden = barberView;
+  $("#findCard").hidden = barberView;
+  $("#findBarber").href = window.TrueCutLookCard ? window.TrueCutLookCard.findBarberUrl(style, pl.t || state.texture) : $("#findBarber").href;
+  sheetStyle = style;
   document.title = style.name + " — TrueCut spec sheet";
 }
+
+let sheetStyle = null;
+$("#sheetCard").addEventListener("click", () => {
+  const pl = state.lastPayload;
+  if (!pl || !sheetStyle) return;
+  if (pl.k === "keep") openLookCard({ style: sheetStyle, keep: pl });
+  else openLookCard({ style: sheetStyle });
+});
 
 $("#shareSheet").addEventListener("click", async () => {
   if (navigator.share) {
@@ -752,6 +829,152 @@ $("#restart").addEventListener("click", () => {
   $("#copySheet").hidden = false;
   $("#progress").style.visibility = "visible";
   show("s-home", false);
+});
+
+/* ---------------- Look Card ---------------- */
+let cardState = null;
+let cardCanvas = null;
+
+function faceRoi() {
+  const p = state.landmarks;
+  if (!p) return null;
+  let x0 = 1, x1 = 0, y0 = 1, y1 = 0;
+  p.forEach((q) => { x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y); });
+  const fw = x1 - x0, fh = y1 - y0;
+  // widen for hair and shoulders: hair sits above the forehead landmark
+  return { x: x0 - fw * 0.35, y: y0 - fh * 0.55, w: fw * 1.7, h: fh * 1.85 };
+}
+
+function shortSpec(style) {
+  const g = style.spec.guard_mm, gn = style.spec.guard_numbers || {};
+  const f = style.spec.fade_type;
+  const fmt = (mm) => mm >= 100 ? (mm / 10).toFixed(0) + " cm" : (Math.round(mm * 10) / 10) + " mm";
+  const out = [];
+  const sidesNum = gn.sides && gn.sides.us && !/scissor/.test(gn.sides.us) ? ` (${gn.sides.us.replace(/\s*\(.*\)/, "")})` : "";
+  out.push(`SIDES ${fmt(g.sides)}${sidesNum}`);
+  out.push(`TOP ${fmt(g.top)}`);
+  if (f && f !== "none") out.push(`${f.toUpperCase()} FADE`);
+  else if (g.fringe >= 30) out.push(`FRINGE ${fmt(g.fringe)}`);
+  return out;
+}
+
+const svgFile = (svg) => svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="524" ');
+function afterVisual(style) {
+  const V = window.TrueCutVisual;
+  const p = V && V.photo(style);
+  const fallback = V ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFile(V.svg(style))) : null;
+  const v = afterVisualRaw(style, V, p);
+  if (v.kind !== "svg") v.fallback = fallback;
+  return v;
+}
+function afterVisualRaw(style, V, p) {
+  if (p && !p.ai) {
+    const id = V.photos[style.id][0];
+    return {
+      src: `https://images.unsplash.com/photo-${id}?w=720&h=900&fit=crop&crop=faces,edges&q=80`,
+      cors: true, kind: "photo", badge: "REFERENCE LOOK", credit: `Photo: ${p.credit} / Unsplash`, roi: { x: 0.08, y: 0.05, w: 0.84, h: 0.8 }
+    };
+  }
+  if (p && p.ai) return { src: p.url, kind: "ai", badge: "AI IMAGE", credit: "AI-generated example" };
+  if (V) return { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFile(V.svg(style))), kind: "svg", badge: "SPEC VIEW" };
+  return {};
+}
+
+function openLookCard(opts) {
+  if (!window.TrueCutLookCard) { toast("The look card couldn’t load. Try again."); return; }
+  const style = opts.style;
+  let pl, o;
+  if (opts.keep) {
+    pl = opts.keep;
+    const lockedNames = (pl.lk || []).map((z) => ZONE_NAMES[z]).filter(Boolean);
+    const second = state.photos.side ? "side" : (state.photos.back ? "back" : null);
+    o = {
+      path: "keep",
+      before: state.photos.front || null,
+      beforeRoi: faceRoi(),
+      after: second
+        ? { src: state.photos[second], kind: "own", label: second.toUpperCase(), badge: "MY CUT TODAY" }
+        : Object.assign(afterVisual(style), { label: "MY SPEC" }),
+      title: pl.n || style.name,
+      subline: lockedNames.length ? `Locked: ${lockedNames.join(", ")}` : "Repeat exactly · any barber",
+      spec: shortSpec(style),
+      reasons: pl.b ? [`“${String(pl.b).slice(0, 90)}”`] : ["Captured zone by zone, so no barber changes it."]
+    };
+  } else {
+    pl = { v: 1, k: "match", id: style.id, t: state.texture, fs: state.faceShape };
+    const r = opts.result || (lastResults.find((x) => x.style.id === style.id));
+    const sub = [];
+    if (r) sub.push(`${r.score}% match`);
+    if (state.faceShape) sub.push(`${state.faceShape} face`);
+    if (state.texture) sub.push(`${state.texture} hair`);
+    o = {
+      path: "match",
+      before: state.photos.front || null,
+      beforeRoi: faceRoi(),
+      after: afterVisual(style),
+      title: style.name,
+      subline: sub.join(" · "),
+      spec: shortSpec(style),
+      reasons: r ? r.reasons.slice(0, 3) : [style.consumer_description]
+    };
+  }
+  o.link = specLink(pl);
+  // Keep the QR easy to scan: the client's own words are printed on the card,
+  // so a long note is left out of the QR link (the shared link keeps it).
+  if (o.link.length > 480 && pl.b) o.link = specLink(Object.assign({}, pl, { b: "" }));
+  o.site = location.host + location.pathname.replace(/\/[^/]*$/, "/");
+  cardState = { o, style, pl, layout: "post" };
+  $("#cardTitle").textContent = opts.keep ? "Your keep card" : "Your look card";
+  $("#cardFind").href = window.TrueCutLookCard.findBarberUrl(style, pl.t || state.texture);
+  $$("#cardLayout .chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.layout === "post")));
+  const note = o.after.kind === "photo" ? " The right-hand photo is a reference look for this cut, not you."
+    : o.after.kind === "ai" ? " The right-hand image is AI-generated and labelled." : "";
+  $("#cardNote").textContent = "Made on your device. Your photo is never uploaded. The QR code opens the spec sheet for your barber." + note;
+  if (!$("#cardDialog").open) $("#cardDialog").showModal();
+  drawCard();
+}
+
+async function drawCard() {
+  if (!cardState) return;
+  const frame = $("#cardFrame");
+  frame.innerHTML = '<p class="small">Making your card…</p>';
+  try {
+    cardCanvas = await window.TrueCutLookCard.render(Object.assign({}, cardState.o, { layout: cardState.layout }));
+    let url;
+    try { url = cardCanvas.toDataURL("image/jpeg", 0.9); }
+    catch (e) { // a reference photo blocked export: fall back to the spec drawing
+      cardState.o.after = { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFile(window.TrueCutVisual.svg(cardState.style))), kind: "svg", badge: "SPEC VIEW" };
+      cardCanvas = await window.TrueCutLookCard.render(Object.assign({}, cardState.o, { layout: cardState.layout }));
+      url = cardCanvas.toDataURL("image/jpeg", 0.9);
+    }
+    frame.innerHTML = `<img src="${url}" alt="Look card: ${esc(cardState.o.title)}, before and after, with a QR code to the spec sheet">`;
+  } catch (e) {
+    frame.innerHTML = '<p class="small">The card couldn’t be drawn on this device.</p>';
+  }
+}
+const cardName = () => "truecut-" + (cardState ? cardState.style.id || "look" : "look") + "-" + (cardState ? cardState.layout : "post");
+$$("#cardLayout .chip").forEach((c) => c.addEventListener("click", () => {
+  if (!cardState) return;
+  cardState.layout = c.dataset.layout;
+  $$("#cardLayout .chip").forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
+  drawCard();
+}));
+$("#cardClose").addEventListener("click", () => $("#cardDialog").close());
+$("#cardShare").addEventListener("click", async () => {
+  if (!cardCanvas) return;
+  const r = await window.TrueCutLookCard.share(cardCanvas, cardName(), "My TrueCut look. Barber, scan the code for my exact spec.");
+  if (r === "downloaded") toast("Card saved. Share it from your photos.");
+});
+$("#cardSave").addEventListener("click", async () => {
+  if (!cardCanvas) return;
+  await window.TrueCutLookCard.download(cardCanvas, cardName());
+  toast("Card saved.");
+});
+$("#cardSheet").addEventListener("click", () => {
+  if (!cardState) return;
+  $("#cardDialog").close();
+  if (cardState.pl.k === "match") openMatchSheet(cardState.style);
+  else { renderSheet(cardState.pl, false); show("s-sheet"); }
 });
 
 /* ---------------- barber view: open a shared link ---------------- */

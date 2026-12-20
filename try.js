@@ -676,7 +676,7 @@ function buildTune() {
       if (state.locked.has(z)) state.locked.delete(z); else state.locked.add(z);
       l.setAttribute("aria-pressed", String(state.locked.has(z)));
       $("#row-" + z).classList.toggle("locked", state.locked.has(z));
-      toast(state.locked.has(z) ? `${ZONE_NAMES[z]} locked: the barber must not change it.` : `${ZONE_NAMES[z]} unlocked.`);
+      toast(state.locked.has(z) ? `${ZONE_NAMES[z]} locked: your stylist must not change it.` : `${ZONE_NAMES[z]} unlocked.`);
     };
     l.addEventListener("click", toggle);
     l.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") toggle(e); });
@@ -791,7 +791,7 @@ function renderSheet(pl, barberView) {
   $("#copySheet").hidden = barberView;
   $("#progress").style.visibility = barberView ? "hidden" : "visible";
   $("#sheetEyebrow").textContent = barberView ? "Spec sheet" : (pl.k === "keep" ? "Keep my cut · spec sheet" : "Your spec sheet");
-  $("#h-sheet").innerHTML = barberView ? "Cut it <em>exactly</em> like this." : "Hand this to <em>any</em> barber.";
+  $("#h-sheet").innerHTML = barberView ? "Cut it <em>exactly</em> like this." : "Hand this to <em>any</em> stylist.";
   $("#restart").textContent = barberView ? "Try TrueCut yourself" : "Start again";
   $("#ctaCard").hidden = false;
   $("#sheetCard").hidden = barberView;
@@ -818,7 +818,7 @@ $("#shareSheet").addEventListener("click", async () => {
 });
 $("#copySheet").addEventListener("click", copyLink);
 async function copyLink() {
-  try { await navigator.clipboard.writeText(currentLink); toast("Link copied. Send it to your barber."); }
+  try { await navigator.clipboard.writeText(currentLink); toast("Link copied. Send it to your stylist or barber."); }
   catch (e) { window.prompt("Copy this link for your barber:", currentLink); }
 }
 $("#printSheet").addEventListener("click", () => window.print());
@@ -954,7 +954,7 @@ async function openLookCard(opts) {
   $("#cardFind").href = window.TrueCutLookCard.findBarberUrl(style, pl.t || state.texture);
   $$("#cardLayout .chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.layout === "post")));
   const note = o.path === "match" && o.after.kind === "own" ? " The right-hand panel is your own photo with the cut marked on it: where the fade starts and how long each zone stays." : "";
-  $("#cardNote").textContent = "Made on your device. Your photo is never uploaded. The QR code opens the spec sheet for your barber." + note;
+  $("#cardNote").textContent = "Made on your device. Your photo is never uploaded. The QR code opens the spec sheet for your stylist or barber." + note;
   if (!$("#cardDialog").open) $("#cardDialog").showModal();
   drawCard();
 }
@@ -987,7 +987,7 @@ $$("#cardLayout .chip").forEach((c) => c.addEventListener("click", () => {
 $("#cardClose").addEventListener("click", () => $("#cardDialog").close());
 $("#cardShare").addEventListener("click", async () => {
   if (!cardCanvas) return;
-  const r = await window.TrueCutLookCard.share(cardCanvas, cardName(), "My TrueCut look. Barber, scan the code for my exact spec.");
+  const r = await window.TrueCutLookCard.share(cardCanvas, cardName(), "My TrueCut look. Scan the code for my exact spec.");
   if (r === "downloaded") toast("Card saved. Share it from your photos.");
 });
 $("#cardSave").addEventListener("click", async () => {

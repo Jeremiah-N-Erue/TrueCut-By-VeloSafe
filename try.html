@@ -6,7 +6,7 @@
 <title>Try the prototype — TrueCut by VeloSafe</title>
 <meta name="description" content="Try the TrueCut by VeloSafe prototype: find a cut that fits your face and hair, or lock in the cut you already love with a spec sheet any barber can follow.">
 <meta property="og:title" content="Try the prototype — TrueCut by VeloSafe">
-<meta property="og:description" content="Find my match or Keep my cut. Ends in a millimetre-precise spec sheet your barber opens by link.">
+<meta property="og:description" content="Find my match or Keep my cut. Ends in a millimetre-precise spec sheet your stylist or barber opens by link.">
 <meta property="og:image" content="https://jeremiah-n-erue.github.io/TrueCut-By-VeloSafe/og-image.png">
 <meta property="og:url" content="https://jeremiah-n-erue.github.io/TrueCut-By-VeloSafe/try.html">
 <meta name="theme-color" content="#0f0e0c">
@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="try.css?v=2">
+<link rel="stylesheet" href="try.css?v=3">
 <link rel="stylesheet" href="gallery.css">
 </head>
 <body>
@@ -40,7 +40,7 @@
   <section class="screen active" id="s-home" aria-labelledby="h-home">
     <p class="eyebrow">TrueCut prototype</p>
     <h1 id="h-home">Leave with the cut <em>you meant</em>.</h1>
-    <p class="lead">Two ways in. Both end with a spec sheet your barber opens by link, written in their language: millimetres and guard numbers.</p>
+    <p class="lead">Two ways in. Both end with a spec sheet your stylist or barber opens by link, written in their language: millimetres and guard numbers.</p>
     <div class="paths">
       <button class="path" type="button" data-path="match">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg></span>
@@ -48,7 +48,7 @@
       </button>
       <button class="path" type="button" data-path="keep">
         <span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg></span>
-        <span><span class="tag">Keep my cut</span><strong>Lock in the cut I love</strong><p>Capture your current cut, zone by zone, so no barber changes it. Same result, every visit, anywhere.</p></span>
+        <span><span class="tag">Keep my cut</span><strong>Lock in the cut I love</strong><p>Capture your current cut, zone by zone, so no stylist or barber changes it. Same result, every visit, anywhere.</p></span>
       </button>
     </div>
     <p class="path-hint">Not sure? Start with <b>Find my match</b>. You can switch to Keep my cut at any point.</p>
@@ -163,7 +163,7 @@
   <section class="screen" id="s-keep" aria-labelledby="h-keep">
     <p class="eyebrow">Step 2 · Your current cut</p>
     <h2 id="h-keep">What is it closest to?</h2>
-    <p class="lead">Type what you’d tell a barber: a name, slang or a rough description. Misspellings are fine.</p>
+    <p class="lead">Type what you’d tell your stylist or barber: a name, slang or a rough description. Misspellings are fine.</p>
     <div class="field">
       <label for="keepSearch">Search 140 styles</label>
       <input type="search" id="keepSearch" placeholder="e.g. low taper, waves, two block, curly bob" autocomplete="off">
@@ -184,7 +184,7 @@
   <section class="screen" id="s-tune" aria-labelledby="h-tune">
     <p class="eyebrow">Step 3 · Lock it in</p>
     <h2 id="h-tune">Set it exactly as you wear it.</h2>
-    <p class="lead" id="tuneLead">We filled in a starting point. Adjust each zone to match your cut today, and lock the zones a barber must never change.</p>
+    <p class="lead" id="tuneLead">We filled in a starting point. Adjust each zone to match your cut today, and lock the zones no one must ever change.</p>
     <div class="field">
       <label for="cutName">Name this cut</label>
       <input type="text" id="cutName" maxlength="60">
@@ -229,7 +229,7 @@
       </select>
     </div>
     <div class="field">
-      <label for="neverChange">Never change (your words to the barber)</label>
+      <label for="neverChange">Never change (your words to the stylist)</label>
       <textarea id="neverChange" placeholder="e.g. Don’t push my hairline back. Keep the length on top, I style it forward."></textarea>
     </div>
     <div class="actions">
@@ -242,10 +242,10 @@
   <section class="screen" id="s-sheet" aria-labelledby="h-sheet">
     <div class="barber-banner" id="barberBanner" hidden>
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#ff5a2a" stroke-width="2" aria-hidden="true"><path d="M6 3v18M18 3v18M6 8h12M6 16h12"/></svg>
-      <span><b>For the barber:</b> this client’s cut, written zone by zone. No account needed.</span>
+      <span><b>For the stylist or barber:</b> this client’s cut, written zone by zone. No account needed.</span>
     </div>
     <p class="eyebrow no-print" id="sheetEyebrow">Your spec sheet</p>
-    <h2 id="h-sheet" class="no-print">Hand this to <em>any</em> barber.</h2>
+    <h2 id="h-sheet" class="no-print">Hand this to <em>any</em> stylist.</h2>
     <div class="keep-photos no-print" id="keepPhotos" hidden></div>
     <div class="sheet-actions">
       <button class="btn btn-primary" type="button" id="shareSheet">Share link</button>
@@ -257,9 +257,9 @@
     <div class="sheet-wrap" id="sheetWrap"></div>
     <div class="cta-card find-card no-print" id="findCard">
       <p class="eyebrow">Ready to book?</p>
-      <h3>Find a barber near you.</h3>
-      <p class="small" style="margin-bottom:14px" id="findHint">Opens your maps app with barbers and salons nearby. Show them this spec sheet, or let them scan your look card.</p>
-      <a class="btn btn-block" id="findBarber" href="https://www.google.com/maps/search/?api=1&amp;query=barber%20shop%20near%20me" target="_blank" rel="noopener">Find barbers near me</a>
+      <h3>Find a salon or barber near you.</h3>
+      <p class="small" style="margin-bottom:14px" id="findHint">Opens your maps app with hair salons and barbers nearby, matched to your style and hair type. Show them this spec sheet, or let them scan your look card.</p>
+      <a class="btn btn-block" id="findBarber" href="https://www.google.com/maps/search/?api=1&amp;query=hair%20salon%20or%20barber%20near%20me" target="_blank" rel="noopener">Find salons &amp; barbers near me</a>
       <p class="small" style="margin-top:10px">Coming with the app: partner salons ranked for your exact cut and hair type.</p>
     </div>
     <div class="cta-card no-print" id="ctaCard">
@@ -301,9 +301,9 @@
       <button class="btn btn-primary" type="button" id="cardShare">Share</button>
       <button class="btn" type="button" id="cardSave">Save image</button>
       <button class="btn" type="button" id="cardSheet">Spec sheet</button>
-      <a class="btn" id="cardFind" href="#" target="_blank" rel="noopener">Barbers near me</a>
+      <a class="btn" id="cardFind" href="#" target="_blank" rel="noopener">Salons &amp; barbers near me</a>
     </div>
-    <p class="small card-note" id="cardNote">Made on your device. Your photo is never uploaded. The QR code opens your spec sheet for the barber.</p>
+    <p class="small card-note" id="cardNote">Made on your device. Your photo is never uploaded. The QR code opens your spec sheet for your stylist or barber.</p>
   </div>
 </dialog>
 
@@ -313,8 +313,8 @@
 <script src="engine.js"></script>
 <script src="stylevis.js?v=3"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="lookcard.js?v=1"></script>
-<script type="module" src="try.js?v=4"></script>
+<script src="lookcard.js?v=2"></script>
+<script type="module" src="try.js?v=5"></script>
 <script src="gallery.js" defer></script>
 </body>
 </html>

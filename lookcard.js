@@ -296,7 +296,7 @@
       var tx = hasQR ? P + qs + 36 : P;
       ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
       ctx.fillStyle = C.bone; ctx.font = "600 32px " + SANS;
-      ctx.fillText(o.path === "keep" ? "Barber? Scan to cut it" : "Barber? Scan for my", tx, qy + 52);
+      ctx.fillText(o.path === "keep" ? "Stylist? Scan to cut it" : "Stylist? Scan for my", tx, qy + 52);
       ctx.fillText(o.path === "keep" ? "exactly like this." : "exact spec sheet.", tx, qy + 92);
       ctx.fillStyle = C.muted; ctx.font = "400 22px " + SANS;
       ctx.fillText("Lengths, guards and fade, in millimetres.", tx, qy + 132);
@@ -349,8 +349,8 @@
     var coily = /^4/.test(texture || "") || texture === "3C";
     var q;
     if (style && /braid|loc|twist|cornrow|knot/i.test((style.name || "") + " " + (style.category || ""))) q = "braiding and natural hair salon";
-    else if (coily) q = fem ? "natural hair salon" : "barber shop afro hair";
-    else q = fem ? "hair salon" : "barber shop";
+    else if (coily) q = fem ? "natural hair salon" : (style && style.gender_presentation === "masc" ? "barber shop afro hair" : "natural hair salon or barber");
+    else q = fem ? "hair salon" : (style && style.gender_presentation === "masc" ? "barber shop" : "hair salon or barber");
     return "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(q + " near me");
   }
 

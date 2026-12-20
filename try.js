@@ -860,6 +860,25 @@ function shortSpec(style) {
 }
 
 const svgFile = (svg) => svg.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" width="420" height="524" ');
+/* The "after" panel always shows the same person: the user's own photo with
+   the cut drawn on it (zone lengths and fade line). Never another person. */
+function guideOnPhoto(style) {
+  return new Promise((resolve) => {
+    if (!state.photos.front || !state.landmarks) { resolve(null); return; }
+    const img = new Image();
+    img.onload = () => {
+      const c = document.createElement("canvas");
+      c.width = img.width; c.height = img.height;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(img, 0, 0);
+      try { drawGuide(ctx, style, img.width, img.height); } catch (e) { /* draw what we can */ }
+      resolve(c.toDataURL("image/jpeg", 0.9));
+    };
+    img.onerror = () => resolve(null);
+    img.src = state.photos.front;
+  });
+}
+
 function afterVisual(style) {
   const V = window.TrueCutVisual;
   const p = V && V.photo(style);
@@ -881,7 +900,13 @@ function afterVisualRaw(style, V, p) {
   return {};
 }
 
-function openLookCard(opts) {
+async function matchAfter(style) {
+  const g = await guideOnPhoto(style);
+  if (g) return { src: g, kind: "own", label: "YOUR MATCH", badge: "CUT GUIDE ON YOU", roi: faceRoi() };
+  const V = window.TrueCutVisual;
+  return { src: V ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFile(V.svg(style))) : null, kind: "svg", label: "YOUR MATCH", badge: "SPEC VIEW" };
+}
+async function openLookCard(opts) {
   if (!window.TrueCutLookCard) { toast("The look card couldn’t load. Try again."); return; }
   const style = opts.style;
   let pl, o;
@@ -895,7 +920,7 @@ function openLookCard(opts) {
       beforeRoi: faceRoi(),
       after: second
         ? { src: state.photos[second], kind: "own", label: second.toUpperCase(), badge: "MY CUT TODAY" }
-        : Object.assign(afterVisual(style), { label: "MY SPEC" }),
+        : { src: "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFile(window.TrueCutVisual.svg(style))), kind: "svg", label: "MY SPEC", badge: "SPEC VIEW" },
       title: pl.n || style.name,
       subline: lockedNames.length ? `Locked: ${lockedNames.join(", ")}` : "Repeat exactly · any barber",
       spec: shortSpec(style),
@@ -912,7 +937,7 @@ function openLookCard(opts) {
       path: "match",
       before: state.photos.front || null,
       beforeRoi: faceRoi(),
-      after: afterVisual(style),
+      after: await matchAfter(style),
       title: style.name,
       subline: sub.join(" · "),
       spec: shortSpec(style),
@@ -928,8 +953,7 @@ function openLookCard(opts) {
   $("#cardTitle").textContent = opts.keep ? "Your keep card" : "Your look card";
   $("#cardFind").href = window.TrueCutLookCard.findBarberUrl(style, pl.t || state.texture);
   $$("#cardLayout .chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.layout === "post")));
-  const note = o.after.kind === "photo" ? " The right-hand photo is a reference look for this cut, not you."
-    : o.after.kind === "ai" ? " The right-hand image is AI-generated and labelled." : "";
+  const note = o.path === "match" && o.after.kind === "own" ? " The right-hand panel is your own photo with the cut marked on it: where the fade starts and how long each zone stays." : "";
   $("#cardNote").textContent = "Made on your device. Your photo is never uploaded. The QR code opens the spec sheet for your barber." + note;
   if (!$("#cardDialog").open) $("#cardDialog").showModal();
   drawCard();

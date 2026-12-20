@@ -446,7 +446,8 @@ function renderResults() {
     gender: state.gender || null,
     limit: 200
   });
-  let list = rec.results;
+  // Haircut matches only: beard shapes are grooming add-ons, not a cut to match a face to.
+  let list = rec.results.filter((r) => r.style.category !== "beard");
   // "Show me" is a filter, not a score: keep the chosen range plus unisex cuts.
   if (state.gender) list = list.filter((r) => r.style.gender_presentation === state.gender || r.style.gender_presentation === "any");
   list.forEach((r) => { r.reasons = r.reasons.filter((x) => !/^Catalogued as/.test(x)); });

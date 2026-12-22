@@ -16,7 +16,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="try.css?v=3">
+<link rel="stylesheet" href="try.css?v=4">
 <link rel="stylesheet" href="gallery.css">
 </head>
 <body>
@@ -53,7 +53,7 @@
     </div>
     <p class="path-hint">Not sure? Start with <b>Find my match</b>. You can switch to Keep my cut at any point.</p>
     <div data-gallery data-gallery-compact style="margin:6px -20px 22px"></div>
-    <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Your photos stay on your device. Face analysis runs in your browser and nothing is uploaded. Spec-sheet links carry measurements only, never photos.</span></p>
+    <p class="privacy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3 4 6v6c0 5 3.5 8 8 9 4.5-1 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></svg><span>Face analysis runs in your browser. Your photos leave this device only if you switch on the AI after photo, and they are never stored. Spec-sheet links carry measurements only, never photos.</span></p>
   </section>
 
   <!-- ============ CAPTURE ============ -->
@@ -69,11 +69,17 @@
       <div class="cam-empty" id="camEmpty"><p>Turn on the camera, or upload a photo from your gallery.</p></div>
       <p class="cam-status" id="camStatus" hidden></p>
     </div>
-    <div class="shots" id="shots" hidden>
+    <div class="shots" id="shots">
       <button class="shot current" type="button" data-shot="front">FRONT</button>
-      <button class="shot" type="button" data-shot="side">SIDE</button>
+      <button class="shot" type="button" data-shot="left">LEFT</button>
+      <button class="shot" type="button" data-shot="right">RIGHT</button>
       <button class="shot" type="button" data-shot="back">BACK</button>
     </div>
+    <p class="small shot-hint" id="shotHint">360° view: front, left, right and back. Only the front is needed, but every extra angle helps TrueCut read your hair.</p>
+    <label class="ai-consent" for="aiConsent">
+      <input type="checkbox" id="aiConsent">
+      <span><b>Make my AI after photo</b> TrueCut sends these photos securely to its AI (Google Gemini) to read your hair and show you with the new cut. We don’t store them. Untick to keep everything on this device.</span>
+    </label>
     <div class="actions">
       <div class="row">
         <button class="btn btn-primary" type="button" id="camStart">Turn on camera</button>
@@ -99,6 +105,7 @@
     <p class="eyebrow" id="profileEyebrow">Step 2 · About you</p>
     <h2 id="h-profile">Your face and hair.</h2>
     <p class="lead auto-only" id="autoLead">We read your face shape from your photo. Two quick taps and we’ll pick your best cut.</p>
+    <p class="ai-note" id="aiHairNote" role="status" hidden></p>
     <div class="field" id="faceField">
       <span class="label">Face shape</span>
       <div class="estimate" id="faceEstimate" hidden>
@@ -303,18 +310,23 @@
       <button class="btn" type="button" id="cardSheet">Spec sheet</button>
       <a class="btn" id="cardFind" href="#" target="_blank" rel="noopener">Salons &amp; barbers near me</a>
     </div>
+    <div class="card-ai" id="cardAi" hidden>
+      <p class="small" id="cardAiStatus"></p>
+      <button class="btn btn-primary" type="button" id="cardAiBtn">Make my AI after photo</button>
+    </div>
     <p class="small card-note" id="cardNote">Made on your device. Your photo is never uploaded. The QR code opens your spec sheet for your stylist or barber.</p>
   </div>
 </dialog>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="config.js"></script>
 <script src="data/styles.js"></script>
 <script src="engine.js"></script>
 <script src="stylevis.js?v=8"></script>
 <script src="vendor/qrcode.js"></script>
-<script src="lookcard.js?v=2"></script>
-<script type="module" src="try.js?v=5"></script>
+<script src="lookcard.js?v=3"></script>
+<script type="module" src="try.js?v=6"></script>
 <script src="gallery.js" defer></script>
 </body>
 </html>

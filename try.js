@@ -100,9 +100,9 @@ function setupCapture() {
   $("#cap-eyebrow").textContent = "Step 1 · " + (keep ? "Your cut today" : "Your photo");
   $("#h-capture").textContent = keep ? "Photograph your cut." : "Face the camera.";
   $("#cap-lead").textContent = keep
-    ? "Front, side and back, so your barber sees exactly what to repeat. The front photo also reads your face shape."
-    : "Good light, hair visible, face inside the outline. We use it to estimate your face shape.";
-  $("#shots").hidden = !keep;
+    ? "Go round your head: front, left, right and back, so your barber sees exactly what to repeat. The front photo also reads your face shape."
+    : "Go round your head: front, left, right and back, in good light with your hair visible. The front reads your face shape; the other angles show your texture, hairline and length.";
+  $("#shots").hidden = false;
   $("#modePick").hidden = keep;
   $("#capNext").hidden = !keep;
   $("#capSkip").textContent = keep ? "Skip the photos and describe my cut" : "Skip the photo and choose by hand";
@@ -119,12 +119,27 @@ function refreshShots() {
     s.style.backgroundImage = state.photos[k] ? `url(${state.photos[k]})` : "";
     s.setAttribute("aria-label", `${k} photo${state.photos[k] ? ", taken" : ""}${state.shot === k ? ", selected" : ""}`);
   });
+  const done = SHOTS.filter((k) => state.photos[k]).length;
+  $("#shotHint").textContent = done === SHOTS.length
+    ? "360° view complete. TrueCut can see your hair from every side."
+    : done ? `${done} of 4 angles taken. ${SHOT_TIPS[state.shot]}`
+    : "360° view: front, left, right and back. Only the front is needed, but every extra angle helps TrueCut read your hair.";
 }
+const SHOTS = ["front", "left", "right", "back"];
+const SHOT_TIPS = {
+  front: "Face the camera, face inside the outline.",
+  left: "Turn your head to the right so the camera sees your left side and ear.",
+  right: "Turn your head to the left so the camera sees your right side and ear.",
+  back: "Ask someone to photograph the back of your head, or skip it."
+};
+const facingFor = (shot) => (shot === "back" ? "environment" : "user");
 $$(".shot").forEach((s) => s.addEventListener("click", () => {
+  const prev = state.shot;
   state.shot = s.dataset.shot;
   refreshShots();
   if (state.photos[state.shot]) drawPhoto(state.photos[state.shot]);
-  else if (stream) { photo.hidden = true; video.hidden = false; clearOverlay(); }
+  else if (stream && facingFor(prev) !== facingFor(state.shot)) { stopCamera(); startCamera(); }
+  else if (stream) { photo.hidden = true; video.hidden = false; clearOverlay(); status(SHOT_TIPS[state.shot]); }
 }));
 
 function updateCapNext() {
@@ -141,16 +156,16 @@ async function startCamera() {
   }
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      video: { facingMode: state.shot === "front" ? "user" : "environment", width: { ideal: 1280 }, height: { ideal: 1280 } },
+      video: { facingMode: facingFor(state.shot), width: { ideal: 1280 }, height: { ideal: 1280 } },
       audio: false
     });
     video.srcObject = stream;
-    video.classList.toggle("mirror", state.shot === "front");
+    video.classList.toggle("mirror", facingFor(state.shot) === "user");
     video.hidden = false; photo.hidden = true;
     $("#camEmpty").hidden = true; $("#camGuide").hidden = state.shot !== "front";
     $("#camStart").hidden = true; $("#camSnap").hidden = false;
     clearOverlay();
-    status(state.shot === "front" ? "Line your face up with the outline, then take the photo." : `Ask someone to photograph your ${state.shot}, or hold the phone at arm’s length.`);
+    status(state.shot === "front" ? "Line your face up with the outline, then take the photo." : SHOT_TIPS[state.shot]);
   } catch (err) {
     status("Camera unavailable or permission declined. You can upload a photo instead.");
   }
@@ -237,12 +252,26 @@ async function acceptPhoto(url) {
   } else {
     status(`${cap(which)} photo saved on this device.`);
   }
-  if (state.path === "keep" && which !== "back") {
-    state.shot = which === "front" ? "side" : "back";
-    if (stream) stopCamera();
-  }
+  // 360°: move on to the next angle not yet taken, keeping the camera on when it can.
+  const next = SHOTS.find((k) => !state.photos[k]);
+  if (next) {
+    const camWas = !!stream;
+    const flip = facingFor(which) !== facingFor(next);
+    state.shot = next;
+    if (camWas) {
+      if (flip) { stopCamera(); }
+      else {
+        setTimeout(() => {
+          if (!stream || state.shot !== next) return;
+          photo.hidden = true; video.hidden = false; clearOverlay();
+          status(`${cap(which)} saved. Next: ${SHOT_TIPS[next]}`);
+        }, 1400);
+      }
+    }
+  } else if (stream) stopCamera();
   refreshShots();
   updateCapNext();
+  aiPrefetchAnalyse();
 }
 const cap = (s) => s.charAt(0).toUpperCase() + s.slice(1);
 
@@ -315,9 +344,9 @@ function drawLandmarkHint(points) {
   ctx.stroke();
 }
 
-$("#capNext").addEventListener("click", () => { buildKeep(); show("s-keep"); });
-$("#capAuto").addEventListener("click", () => { state.mode = "auto"; buildProfile(); show("s-profile"); });
-$("#capManual").addEventListener("click", () => { state.mode = "manual"; buildProfile(); show("s-profile"); });
+$("#capNext").addEventListener("click", () => { buildKeep(); show("s-keep"); applyAnalysis(); });
+$("#capAuto").addEventListener("click", () => { state.mode = "auto"; buildProfile(); show("s-profile"); applyAnalysis(); });
+$("#capManual").addEventListener("click", () => { state.mode = "manual"; buildProfile(); show("s-profile"); applyAnalysis(); });
 $("#capSkip").addEventListener("click", () => {
   if (state.path === "match") { state.mode = "manual"; buildProfile(); show("s-profile"); }
   else { buildKeep(); show("s-keep"); }
@@ -780,7 +809,7 @@ function renderSheet(pl, barberView) {
   $("#sheetWrap").innerHTML = html;
 
   const photos = $("#keepPhotos");
-  const shots = ["front", "side", "back"].filter((k) => state.photos[k]);
+  const shots = ["front", "left", "right", "side", "back"].filter((k) => state.photos[k]);
   if (!barberView && pl.k === "keep" && shots.length) {
     photos.hidden = false;
     photos.innerHTML = shots.map((k) => `<img src="${state.photos[k]}" alt="Your cut, ${k} view (kept on this device)">`).join("");
@@ -906,6 +935,145 @@ async function matchAfter(style) {
   const V = window.TrueCutVisual;
   return { src: V ? "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgFile(V.svg(style))) : null, kind: "svg", label: "YOUR MATCH", badge: "SPEC VIEW" };
 }
+
+/* ---------------- AI: hair reading + after photo (opt-in) ----------------
+   Only with the "Make my AI after photo" box ticked. Photos go to TrueCut's
+   server step, which passes them to the image model and keeps nothing. */
+const CFG = window.TRUECUT_CONFIG || {};
+const AI = { url: CFG.SUPABASE_URL ? CFG.SUPABASE_URL + "/functions/v1/truecut-ai" : null, off: false, cache: new Map(), analysis: null, analysing: null, analysedKey: "" };
+const aiOn = () => !!(AI.url && !AI.off && $("#aiConsent") && $("#aiConsent").checked);
+$("#aiConsent").addEventListener("change", () => { if (aiOn()) aiPrefetchAnalyse(); });
+
+function shrink(url, max = 1024, q = 0.86) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => {
+      const k = Math.min(1, max / Math.max(img.width, img.height));
+      const c = document.createElement("canvas");
+      c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      resolve(c.toDataURL("image/jpeg", q));
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+async function aiImages(max) {
+  const out = {};
+  for (const k of ["front", "left", "right", "back"]) if (state.photos[k]) out[k] = await shrink(state.photos[k], max);
+  return out;
+}
+async function aiCall(body) {
+  const r = await fetch(AI.url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", apikey: CFG.SUPABASE_PUBLISHABLE_KEY || "" },
+    body: JSON.stringify(Object.assign({ consent: true }, body))
+  });
+  const data = await r.json().catch(() => ({}));
+  if (data.error === "not_configured") AI.off = true;
+  if (!r.ok || !data.ok) throw Object.assign(new Error(data.message || "AI step failed"), { code: data.error });
+  return data;
+}
+const photoKey = () => ["front", "left", "right", "back"].map((k) => (state.photos[k] ? state.photos[k].length + ":" + state.photos[k].slice(-24) : "-")).join("|");
+
+function aiPrefetchAnalyse() {
+  if (!aiOn() || !state.photos.front) return;
+  const key = photoKey();
+  if (AI.analysedKey === key && (AI.analysis || AI.analysing)) return;
+  AI.analysedKey = key; AI.analysis = null;
+  const p = aiImages(768).then((images) => aiCall({ action: "analyse", images }))
+    .then((d) => { if (AI.analysedKey === key) AI.analysis = d.analysis; return d.analysis; })
+    .catch(() => null)
+    .finally(() => { if (AI.analysing === p) AI.analysing = null; applyAnalysis(); });
+  AI.analysing = p;
+}
+const groupOf = (t) => (t ? { 1: "straight", 2: "wavy", 3: "curly", 4: "coily" }[t[0]] : null);
+function applyAnalysis() {
+  const note = $("#aiHairNote");
+  if (!note) return;
+  const onProfile = $("#s-profile").classList.contains("active") || !$("#s-profile").hidden;
+  if (!aiOn() || !state.photos.front) { note.hidden = true; return; }
+  if (AI.analysing && !AI.analysis) { note.hidden = false; note.innerHTML = "<b>Reading your hair from your photos…</b> You can carry on; we’ll fill in what we find."; return; }
+  const a = AI.analysis;
+  if (!a) { note.hidden = true; return; }
+  if (AI.appliedKey !== AI.analysedKey) {
+    AI.appliedKey = AI.analysedKey;
+    if (a.texture && engine.textures.includes(a.texture)) { state.texture = a.texture; state.group = groupOf(a.texture); }
+    const L = a.lengths_cm || {};
+    ["top", "sides", "back"].forEach((z) => { if (Number.isFinite(L[z])) state.lengths[z] = L[z]; });
+    if (Number.isFinite(L.top)) {
+      const longest = Math.max(L.top || 0, L.back || 0);
+      state.hairLen = longest >= 25 ? "long" : longest >= 9 ? "medium" : "short";
+      $$("#lenChips .chip").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.len === state.hairLen)));
+    }
+    if (onProfile) {
+      renderTexturePicker($("#groupGrid"), $("#subChips"), $("#subHint"), validateProfile);
+      ["top", "sides", "back"].forEach((z) => { const i = $("#len-" + z); if (i) { i.value = state.lengths[z]; $("#out-" + z).textContent = state.lengths[z] + " cm"; } });
+      validateProfile();
+    }
+    $$("[data-ktex]").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.ktex === state.texture)));
+  }
+  const bits = [];
+  if (a.texture) bits.push(`${a.texture} texture`);
+  const L = a.lengths_cm || {};
+  if (Number.isFinite(L.top)) bits.push(`top ${L.top} cm, sides ${L.sides} cm, back ${L.back} cm`);
+  if (a.hairline) bits.push(`hairline ${String(a.hairline).toLowerCase()}`);
+  note.hidden = false;
+  note.innerHTML = `<b>From your photos:</b> ${esc(bits.join(" · "))}.${a.notes ? " " + esc(a.notes) : ""} Change anything that looks wrong.`;
+}
+
+async function aiAfter(style, keepPl) {
+  const mode = keepPl ? "keep" : "match";
+  const key = `${mode}|${style.id || "custom"}|${keepPl ? (keepPl.lk || []).join(",") : ""}|${photoKey()}`;
+  if (AI.cache.has(key)) return AI.cache.get(key);
+  const p = (async () => {
+    const images = await aiImages(1024);
+    const g = style.spec && style.spec.guard_mm;
+    const spec = shortSpec(style).join(", ").toLowerCase() + (g ? `; top ${g.top} mm, sides ${g.sides} mm, back ${g.back} mm, nape ${g.nape} mm, fringe ${g.fringe} mm` : "");
+    const d = await aiCall({
+      action: "after", mode, images, texture: state.texture || "",
+      locked: keepPl ? (keepPl.lk || []).map((z) => ZONE_NAMES[z]) : [],
+      style: { name: style.name, description: style.consumer_description || "", spec, notes: keepPl && keepPl.b ? String(keepPl.b).slice(0, 180) : "" }
+    });
+    return d.image;
+  })();
+  AI.cache.set(key, p);
+  p.catch(() => AI.cache.delete(key));
+  return p;
+}
+
+function setCardAi(text, showBtn, busy) {
+  const box = $("#cardAi");
+  box.hidden = !text && !showBtn;
+  $("#cardAiStatus").textContent = text || "";
+  const b = $("#cardAiBtn");
+  b.hidden = !showBtn; b.disabled = !!busy;
+}
+async function runCardAi() {
+  if (!cardState || !state.photos.front) return;
+  const cs = cardState;
+  setCardAi(cs.pl.k === "keep" ? "Making your fresh-cut photo… about 10–20 seconds." : `Making your after photo with the ${cs.style.name}… about 10–20 seconds.`, false, true);
+  try {
+    const src = await aiAfter(cs.style, cs.pl.k === "keep" ? cs.pl : null);
+    if (cardState !== cs) return;
+    cs.o.after = { src, kind: "ai", label: cs.pl.k === "keep" ? "FRESH CUT" : "YOUR NEW CUT", badge: "AI PREVIEW", roi: { x: 0.04, y: 0.02, w: 0.92, h: 0.8 } };
+    cs.aiDone = true;
+    setCardAi("AI preview of you with this cut. Your photos were not stored.", false);
+    $("#cardNote").textContent = "The right-hand panel is an AI preview made from your own photos: same face, only the hair changed. The QR code opens the spec sheet for your stylist or barber.";
+    drawCard();
+  } catch (e) {
+    if (cardState !== cs) return;
+    const msg = e.code === "not_configured" ? "AI previews are being switched on. For now the card shows the cut marked on your photo."
+      : (e.message || "We couldn’t make your preview.") + " The card shows the cut marked on your photo instead.";
+    setCardAi(msg, e.code !== "not_configured" && e.code !== "rate_limited", false);
+  }
+}
+$("#cardAiBtn").addEventListener("click", () => {
+  const box = $("#aiConsent");
+  if (box && !box.checked) box.checked = true; // the button says what happens: tapping it is the opt-in
+  runCardAi();
+});
+
 async function openLookCard(opts) {
   if (!window.TrueCutLookCard) { toast("The look card couldn’t load. Try again."); return; }
   const style = opts.style;
@@ -913,7 +1081,7 @@ async function openLookCard(opts) {
   if (opts.keep) {
     pl = opts.keep;
     const lockedNames = (pl.lk || []).map((z) => ZONE_NAMES[z]).filter(Boolean);
-    const second = state.photos.side ? "side" : (state.photos.back ? "back" : null);
+    const second = ["left", "right", "side", "back"].find((k) => state.photos[k]) || null;
     o = {
       path: "keep",
       before: state.photos.front || null,
@@ -957,6 +1125,10 @@ async function openLookCard(opts) {
   $("#cardNote").textContent = "Made on your device. Your photo is never uploaded. The QR code opens the spec sheet for your stylist or barber." + note;
   if (!$("#cardDialog").open) $("#cardDialog").showModal();
   drawCard();
+  if (!state.photos.front) setCardAi("", false);
+  else if (aiOn()) runCardAi();
+  else if (AI.url && !AI.off) setCardAi("See yourself with this cut: TrueCut’s AI edits only your hair on your own photo. Your photos are sent securely and not stored.", true);
+  else setCardAi("", false);
 }
 
 async function drawCard() {

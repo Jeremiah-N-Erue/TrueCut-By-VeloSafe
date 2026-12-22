@@ -142,7 +142,7 @@ h3 { font-size: 16px; font-weight: 600; margin-bottom: 6px; }
   background: rgba(15, 14, 12, 0.78); border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; color: var(--bone-dim);
 }
 .cam-status b { color: var(--green); font-weight: 500; }
-.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.shots { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
 .shot {
   aspect-ratio: 3 / 4; border-radius: 12px; border: 1px dashed var(--line-strong);
   background: var(--ink-2) center / cover no-repeat; display: grid; place-items: end center;
@@ -354,3 +354,12 @@ dialog::backdrop { background: rgba(6, 5, 4, 0.78); }
 .card-note { margin-top: 10px; }
 
 [hidden] { display: none !important; }
+
+.shot-hint { margin: 8px 0 0; }
+.ai-consent { display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; background: var(--ink-2); cursor: pointer; font-size: 13px; line-height: 1.45; color: var(--muted); }
+.ai-consent input { margin-top: 3px; width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+.ai-consent b { display: block; color: var(--bone); margin-bottom: 2px; }
+.card-ai { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin: 12px 0 0; padding: 12px 14px; border-radius: 12px; background: var(--ink-2); border: 1px solid var(--line-strong); }
+.card-ai p { margin: 0; flex: 1 1 200px; }
+.ai-note { margin: 10px 0 0; padding: 10px 12px; border-radius: 10px; background: rgba(47,111,237,0.14); border: 1px solid rgba(47,111,237,0.45); font-size: 13px; }
+.ai-note b { color: var(--bone); }

@@ -71,7 +71,7 @@
   };
 
   // AI-generated examples, made from each style's spec and always labelled "AI image".
-  var AI = { "burst-fade": 1, "drop-fade": 1, "temple-fade": 1, "shadow-fade": 1, "hard-part": 1, "skin-fade-crop": 1 };
+  var AI = { "burst-fade": 1, "drop-fade": 1, "temple-fade": 1, "shadow-fade": 1, "hard-part": 1, "skin-fade-crop": 1, "caesar": 1, "edgar": 1 };
   var AI_BASE = (function () {
     var el = document.currentScript; var src = el && el.getAttribute("src") || "stylevis.js";
     return src.replace(/stylevis\.js.*$/, "") + "assets/styles/ai/";
